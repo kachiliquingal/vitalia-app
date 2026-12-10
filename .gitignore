@@ -1,0 +1,59 @@
+# Más información: https://docs.github.com/es/get-started/getting-started-with-git/ignoring-files
+
+# ── Dependencias ──────────────────────────────
+node_modules/
+
+# ── Expo ──────────────────────────────────────
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# ── Carpetas nativas generadas (Continuous Native Generation) ──
+/ios
+/android
+.kotlin/
+
+# ── Credenciales y firmas (nunca subir) ───────
+*.jks
+*.p8
+*.p12
+*.key
+*.pem
+*.mobileprovision
+*.orig.*
+google-services.json
+GoogleService-Info.plist
+
+# ── Variables de entorno ──────────────────────
+.env
+.env.*
+!.env.example
+
+# ── Metro ─────────────────────────────────────
+.metro-health-check*
+
+# ── Registros y depuración ────────────────────
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+*.log
+
+# ── TypeScript ────────────────────────────────
+*.tsbuildinfo
+
+# ── Pruebas y cobertura ───────────────────────
+coverage/
+
+# ── Editores e IDE ────────────────────────────
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+*.swo
+
+# ── Sistema operativo ─────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
