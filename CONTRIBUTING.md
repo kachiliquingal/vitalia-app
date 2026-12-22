@@ -4,7 +4,7 @@ Gracias por aportar a VITALIA+. Esta guía explica cómo trabajamos con ramas, c
 
 ## Resumen rápido
 
-1. Toma una tarea de [Jira](https://uce-team-moviles.atlassian.net/jira/software/projects/PF/boards) y muévela a **En curso (DEV)**.
+1. Crea tu tarea dentro de tu épica en [Jira](https://uce-team-moviles.atlassian.net/jira/software/projects/PF/boards) y muévela a **En curso (DEV)**.
 2. Crea una rama desde `main`: `tipo/PF-XX-descripcion-corta`.
 3. Haz commits con el formato `tipo(alcance): descripción (PF-XX)`.
 4. Ejecuta `npm run check` antes de subir.
@@ -43,12 +43,12 @@ git checkout -b feat/PF-21-alerta-preventiva-cadena-frio
 
 **Formato:** `tipo(alcance): descripción (PF-XX)`
 
-| Parte           | Idioma               | Regla                                                                                            |
-| --------------- | -------------------- | ------------------------------------------------------------------------------------------------ |
-| **tipo**        | Inglés               | Uno de la tabla de tipos                                                                         |
-| **alcance**     | Nombre de la carpeta | Opcional. El contexto o módulo afectado: `clinical-care`, `cold-chain`, `ui`, `theme`, `readme`… |
-| **descripción** | Español              | En infinitivo, en minúscula y sin punto final. Máximo 100 caracteres en total                    |
-| **(PF-XX)**     | —                    | Clave de la tarea de Jira al final                                                               |
+| Parte           | Idioma               | Regla                                                                                                             |
+| --------------- | -------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| **tipo**        | Inglés               | Uno de la tabla de tipos                                                                                          |
+| **alcance**     | Nombre de la carpeta | Opcional. La parte afectada: `mobile`, `core-api`, `ai`, `iot-sim`, `supabase`, `signos-vitales`, `ci`, `readme`… |
+| **descripción** | Español              | En infinitivo, en minúscula y sin punto final. Máximo 100 caracteres en total                                     |
+| **(PF-XX)**     | —                    | Clave de la tarea de Jira al final                                                                                |
 
 ### Tipos
 
@@ -69,21 +69,21 @@ git checkout -b feat/PF-21-alerta-preventiva-cadena-frio
 ### Ejemplos
 
 ```
-feat(cold-chain): agregar alerta preventiva entre 7,0 y 7,9 °C (PF-21)
-fix(clinical-care): impedir guardar la consulta sin verificar alergias (PF-23)
+feat(signos-vitales): agregar alerta de fiebre desde 38,0 °C (PF-21)
+fix(core-api): impedir guardar la consulta sin confirmar alergias (PF-23)
 docs(readme): agregar guía de desarrollo local (PF-14)
 chore: configurar ESLint y Prettier (PF-14)
 refactor(ui): extraer el botón primario a un átomo reutilizable (PF-19)
-test(cold-chain): cubrir reglas de umbral térmico RN-02 y RN-05 (PF-22)
+test(iot-sim): cubrir el escenario de sensor desconectado (PF-22)
 ```
 
 Commit con cuerpo y pie, también en español:
 
 ```
-feat(clinical-care): validar consulta antes de persistir (PF-23)
+feat(core-api): validar la consulta antes de guardarla (PF-23)
 
-La consulta solo se guarda si el médico confirmó la validación
-y las alergias fueron verificadas (reglas RN-01 y RN-03).
+La consulta solo se guarda si el médico confirmó el resumen
+y las alergias (regla 1 del dominio).
 
 Refs: PF-23
 ```
@@ -91,7 +91,7 @@ Refs: PF-23
 Cambio que rompe compatibilidad (se marca con `!`):
 
 ```
-feat(offline-sync)!: cambiar el formato de la cola de sincronización (PF-30)
+feat(contracts)!: cambiar el formato de la lectura de signos vitales (PF-30)
 ```
 
 ### Si mi commit fue rechazado, ¿qué hago?
@@ -114,11 +114,12 @@ Al hacer `npm install`, **husky** activa una revisión automática: **commitlint
 ## 3. Pull requests
 
 - **Destino:** `main`.
-- **Título:** igual que un commit, por ejemplo `feat(cold-chain): agregar alerta preventiva (PF-21)`.
+- **Título:** igual que un commit, por ejemplo `feat(signos-vitales): agregar alerta de fiebre (PF-21)`.
 - **Descripción:** completa la plantilla (se carga automáticamente).
 - **Antes de abrirlo:**
   - `npm run check` pasa sin errores.
-  - La app abre en Expo Go y la funcionalidad se probó.
+  - Si cambia la app, abre en Expo Go y la funcionalidad se probó.
+- **CI:** debe quedar en verde (commits, lint, tipos, pruebas, límites de arquitectura y Docker).
   - Si cambia una pantalla, adjunta capturas en modo claro y oscuro.
 - **Revisión:** al menos un integrante revisa y aprueba antes de integrar.
 - Un pull request debe resolver **una sola tarea** de Jira.
@@ -127,14 +128,27 @@ Al hacer `npm install`, **husky** activa una revisión automática: **commitlint
 
 ## 4. Reglas de código
 
-- Respeta la estructura por **contextos delimitados** (ver [ARCHITECTURE.md](ARCHITECTURE.md)):
-  - La lógica de negocio va en `domain/`, nunca en las pantallas.
-  - `domain/` no importa React Native, Expo ni librerías externas.
-  - Un contexto no importa archivos internos de otro.
-- Usa el **lenguaje ubicuo**: los nombres en el código siguen el modelo de Confluence (`Consultation`, `ThermalSensor`, `TranslationSession`…).
+### Para todos
+
+- Respeta los **contextos delimitados** y la arquitectura hexagonal (ver [ARCHITECTURE.md](ARCHITECTURE.md)):
+  - La lógica de negocio va en el **dominio** de su contexto, nunca en pantallas ni en rutas HTTP.
+  - El dominio no importa frameworks ni librerías de infraestructura.
+  - Un contexto no importa el dominio de otro: se comunican por eventos o interfaces.
+  - El CI lo verifica con **import-linter** (core-api) y **eslint-plugin-boundaries** (app). Si falla, el mensaje indica el archivo y la línea.
+- Usa el **lenguaje ubicuo** acordado (Consulta, Paciente, Turno, Lectura de Signos, Validación Médica…).
+- Nunca subas claves ni archivos `.env`: cada servicio tiene un `.env.example`.
+
+### App móvil (`apps/mobile`)
+
 - Usa los **tokens del tema** (`useAppTheme()`), no colores escritos a mano.
-- Agrega dependencias con `npx expo install <paquete>`.
+- Agrega dependencias desde la carpeta de la app: `cd apps/mobile && npx expo install <paquete>`.
 - Importa con los alias `@app/…`, `@contexts/…` y `@shared/…`.
+
+### Servicios Python (`services/*`, `tools/iot-sim`)
+
+- Agrega dependencias con `uv add <paquete>` dentro de la carpeta del servicio (actualiza `uv.lock`).
+- Formatea con `npm run format` dentro del servicio (ruff).
+- Cada caso de uso nuevo lleva su prueba en `tests/`.
 
 ---
 

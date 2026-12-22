@@ -2,310 +2,235 @@
   <img src="docs/images/logo-vitalia.png" width="360" alt="Logotipo de VITALIA+: cruz médica con pulso cardíaco y colibrí" />
 </p>
 
-<h1 align="center">VITALIA+ · App móvil</h1>
+<h1 align="center">VITALIA+</h1>
 
 <p align="center">
-  <strong>Asistente clínico rural offline-first para brigadas de salud del Ecuador:<br/>
-  escucha activa de la consulta con Kinti, interpretación Kichwa ⇄ Español y monitoreo de cadena de frío con sensores ESP32.</strong>
+  <strong>Asistente clínico por voz para la atención rural en el Ecuador:<br/>
+  Kinti escucha la consulta, interpreta Kichwa ⇄ Español y prepara el resumen para que el médico lo valide.</strong>
+</p>
+
+<p align="center">
+  <em>«Tú conecta, Kinti documenta.»</em>
 </p>
 
 <p align="center">
   <a href="https://expo.dev"><img src="https://img.shields.io/badge/Expo-SDK_58-000020?style=for-the-badge&logo=expo&logoColor=white" alt="Expo SDK 58" /></a>
-  <a href="https://reactnative.dev"><img src="https://img.shields.io/badge/React_Native-0.88-61DAFB?style=for-the-badge&logo=react&logoColor=black" alt="React Native 0.88" /></a>
   <a href="https://www.typescriptlang.org"><img src="https://img.shields.io/badge/TypeScript-6.0-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript 6.0" /></a>
-  <a href="https://reactnavigation.org"><img src="https://img.shields.io/badge/React_Navigation-7-6B52AE?style=for-the-badge&logo=react&logoColor=white" alt="React Navigation 7" /></a>
-  <a href="https://ai.google.dev"><img src="https://img.shields.io/badge/IA-Gemini_(planificado)-4E80EE?style=for-the-badge&logo=google&logoColor=white" alt="Gemini (planificado)" /></a>
+  <a href="https://fastapi.tiangolo.com"><img src="https://img.shields.io/badge/FastAPI-Python_3.12-009688?style=for-the-badge&logo=fastapi&logoColor=white" alt="FastAPI con Python 3.12" /></a>
+  <a href="https://supabase.com"><img src="https://img.shields.io/badge/Supabase-Postgres-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white" alt="Supabase" /></a>
+  <a href="https://turborepo.com"><img src="https://img.shields.io/badge/Turborepo-monorepo-EF4444?style=for-the-badge&logo=turborepo&logoColor=white" alt="Turborepo" /></a>
 </p>
 <p align="center">
-  <a href="https://www.conventionalcommits.org/es/v1.0.0/"><img src="https://img.shields.io/badge/Conventional_Commits-1.0.0-FE5196?style=for-the-badge&logo=conventionalcommits&logoColor=white" alt="Conventional Commits" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/Licencia-MIT-0ea5e9?style=for-the-badge" alt="Licencia MIT" /></a>
+  <a href="https://github.com/kachiliquingal/vitalia-app/actions/workflows/ci.yml"><img src="https://github.com/kachiliquingal/vitalia-app/actions/workflows/ci.yml/badge.svg" alt="Estado del CI" /></a>
+  <a href="https://www.conventionalcommits.org/es/v1.0.0/"><img src="https://img.shields.io/badge/Conventional_Commits-1.0.0-FE5196?style=flat&logo=conventionalcommits&logoColor=white" alt="Conventional Commits" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/Licencia-MIT-0ea5e9?style=flat" alt="Licencia MIT" /></a>
 </p>
 
 ---
 
 > [!NOTE]
-> **Alcance del repositorio.** Este repositorio contiene la **aplicación móvil** de VITALIA+, desarrollada con **React Native, Expo y TypeScript**. Su estado actual es la **estructura base** (versión `0.1.0`): navegación completa entre pantallas, sistema de temas claro/oscuro y el modelo de dominio organizado por contextos delimitados (DDD). Las funcionalidades se implementan en las siguientes tareas del proyecto en Jira.
+> **Estado del repositorio.** Monorepo con la estructura base (versión `0.1.0`): la app móvil, core-api, el servicio de IA y el simulador IoT, cada uno con su carpeta, pruebas y CI. Las funcionalidades se implementan en las tareas de Jira hasta la demo del **4 de enero de 2027**.
 
 ## Contenido
 
-1. [Problema y propuesta de valor](#1-problema-y-propuesta-de-valor)
-2. [Funcionalidades](#2-funcionalidades)
-3. [Equipo](#3-equipo)
-4. [Stack tecnológico](#4-stack-tecnológico)
-5. [Arquitectura y metodología DDD](#5-arquitectura-y-metodología-ddd)
-6. [Diseño UI/UX](#6-diseño-uiux)
-7. [Herramientas colaborativas](#7-herramientas-colaborativas)
-8. [Estructura del repositorio](#8-estructura-del-repositorio)
-9. [Guía de desarrollo local](#9-guía-de-desarrollo-local)
-10. [Flujo de trabajo con Git](#10-flujo-de-trabajo-con-git)
-11. [Licencia](#11-licencia)
+1. [Problema y propuesta](#1-problema-y-propuesta)
+2. [Equipo](#2-equipo)
+3. [Stack tecnológico](#3-stack-tecnológico)
+4. [Estructura del monorepo](#4-estructura-del-monorepo)
+5. [Arquitectura y DDD](#5-arquitectura-y-ddd)
+6. [Desarrollo local](#6-desarrollo-local)
+7. [Flujo de trabajo](#7-flujo-de-trabajo)
+8. [Herramientas del equipo](#8-herramientas-del-equipo)
+9. [Licencia](#9-licencia)
 
 ---
 
-## 1. Problema y propuesta de valor
+## 1. Problema y propuesta
 
 ### El problema
 
-La atención primaria rural en el Ecuador opera en comunidades dispersas, **sin conectividad o con conexión inestable**. Las brigadas médicas enfrentan:
-
-- **Registros clínicos manuales** que retrasan la consulta y se pierden o duplican.
-- **Barreras lingüísticas y culturales** entre el personal de salud y pacientes que hablan Kichwa u otras lenguas originarias, o que no saben leer ni escribir.
-- **Pérdida de vacunas y medicamentos** por fallas en la cadena de frío durante los traslados.
+En la atención primaria rural, el médico dedica **8 a 10 minutos** de cada consulta a registrar datos a mano, y muchas veces atiende a pacientes que hablan Kichwa sin un intérprete.
 
 ### La propuesta
 
-**VITALIA+** acompaña a la brigada durante la atención, incluso sin internet:
+**VITALIA+** acompaña al médico durante la consulta:
 
-| Capacidad                              | Cómo ayuda                                                                                                                                                                                                  |
-| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 🐦 **Kinti, asistente de consulta**    | Escucha la conversación médico–paciente y estructura motivo, síntomas, alergias y posible diagnóstico, para que el profesional atienda sin distraerse anotando. **La IA asiste; el médico siempre valida.** |
-| 🗣️ **Interpretación clínica asistida** | Traducción por voz Kichwa ⇄ Español durante la consulta.                                                                                                                                                    |
-| ❄️ **Cadena de frío**                  | Monitoreo de temperatura con sensores ESP32 por BLE / Wi-Fi local y alertas antes de que un insumo se deteriore.                                                                                            |
-| 📴 **Offline-first**                   | Todo funciona sin conexión; los datos se sincronizan cuando hay señal.                                                                                                                                      |
+| Capacidad                        | Cómo ayuda                                                                                                                       |
+| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 🐦 **Kinti, intérprete por voz** | Interpreta Kichwa ⇄ Español en ambos sentidos, de forma gratuita, tras una pausa de silencio configurable (2, 3 o 5 s).          |
+| 📝 **Resumen clínico 80/20**     | Al terminar, conversa con el médico por voz y prepara un borrador. **La IA nunca diagnostica ni receta sola: el médico valida.** |
+| 💊 **Receta por voz**            | Escrita o dictada. Al guardarla, Kinti la explica en voz alta en el idioma del paciente.                                         |
+| 🌡️ **Signos vitales**            | Lecturas de temperatura, SpO₂ y presión desde sensores **simulados** en esta fase, con ingreso manual de respaldo.               |
+| 🔒 **Datos protegidos**          | Consentimiento de audio obligatorio (LOPDP); el audio no se guarda, solo el texto validado.                                      |
 
-La documentación completa del negocio está en Confluence: [1. Contexto, Problema y Negocio](https://uce-team-moviles.atlassian.net/wiki/spaces/VI/pages/3833858).
-
----
-
-## 2. Funcionalidades
-
-Arquitectura de información **v4**: Splash → Login → **3 pestañas** + Configuración.
-
-| Pantalla      | Descripción                                                                            | Contexto (DDD)                                | Estado                                       |
-| ------------- | -------------------------------------------------------------------------------------- | --------------------------------------------- | -------------------------------------------- |
-| Splash        | Bienvenida de Kinti y carga inicial                                                    | Aplicación                                    | ✅ Base                                      |
-| Login         | Usuario, contraseña y acceso con Google                                                | Aplicación                                    | 🚧 Navegación lista, autenticación pendiente |
-| **Kinti**     | Escucha + Kichwa: Kinti en reposo / escuchando, transcripción y chat de validación     | Atención Clínica + Comunicación Intercultural | 🚧 En construcción                           |
-| **Resumen**   | 4 tarjetas: motivo, síntomas, alergias y posible diagnóstico; confirmar y guardar      | Atención Clínica                              | 🚧 En construcción                           |
-| **Frío**      | Preparar cadena de frío (selección de insumos) y monitoreo térmico en vivo con alertas | Cadena de Frío                                | 🚧 En construcción                           |
-| Configuración | Perfil, apariencia (claro / oscuro), idioma y cierre de sesión                         | Aplicación                                    | 🚧 En construcción                           |
+La meta es reducir **hasta un 60 %** el tiempo de registro. La app funciona **en línea** con Supabase; un respaldo local y los sensores Bluetooth reales quedan para una etapa siguiente.
 
 ---
 
-## 3. Equipo
+## 2. Equipo
 
 **Grupo 9** · Programación para Dispositivos Móviles · Paralelo SI10-001 · Universidad Central del Ecuador.
 
-| Integrante             | GitHub                                               | Responsabilidad principal                                      |
-| ---------------------- | ---------------------------------------------------- | -------------------------------------------------------------- |
-| **Jessiel Chasiguano** | [@JessielCH](https://github.com/JessielCH)           | Gestión del backlog · Diseño UI/UX y prototipo en Figma        |
-| **Kleber Chiliquinga** | [@kachiliquingal](https://github.com/kachiliquingal) | DevOps y repositorio · Documentación de diseño y arquitectura  |
-| **Liz Pillajo**        | [@LizPillajo](https://github.com/LizPillajo)         | Dominio y metodología DDD · Documentación del negocio          |
-| **Alex Tituaña**       | [@aatituanau](https://github.com/aatituanau)         | Identidad visual (logo y avatares de Kinti) · Actas del equipo |
+| Integrante             | GitHub                                               | Responsabilidad principal                         |
+| ---------------------- | ---------------------------------------------------- | ------------------------------------------------- |
+| **Jessiel Chasiguano** | [@JessielCH](https://github.com/JessielCH)           | Líder de grupo · App móvil (front) · Diseño UI/UX |
+| **Kléber Chiliquinga** | [@kachiliquingal](https://github.com/kachiliquingal) | IoT simulado · Repositorio, CI/CD y QA            |
+| **Liz Pillajo**        | [@LizPillajo](https://github.com/LizPillajo)         | Backend (core-api) y base de datos en Supabase    |
+| **Alex Tituaña**       | [@aatituanau](https://github.com/aatituanau)         | Servicio de IA: voz, traducción Kichwa y resumen  |
 
-El detalle de tareas y responsables está en el [tablero de Jira](https://uce-team-moviles.atlassian.net/jira/software/projects/PF/boards).
-
----
-
-## 4. Stack tecnológico
-
-| Capa                      | Tecnología                                                                                                        | Estado         |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------------- | -------------- |
-| Framework móvil           | React Native 0.88 · **Expo SDK 58**                                                                               | ✅ Configurado |
-| Lenguaje                  | **TypeScript 6** (modo estricto)                                                                                  | ✅ Configurado |
-| Navegación                | **React Navigation 7** (pestañas inferiores + stack) · [ADR-02](ARCHITECTURE.md#7-decisiones-de-arquitectura-adr) | ✅ Configurado |
-| Íconos                    | Lucide (`lucide-react-native`) + `react-native-svg`                                                               | ✅ Configurado |
-| Tema                      | Tokens claro / oscuro del sistema de diseño v4                                                                    | ✅ Configurado |
-| Calidad de código         | ESLint (`eslint-config-expo`) · Prettier · commitlint + husky                                                     | ✅ Configurado |
-| Persistencia local        | SQLite + cola de sincronización (ADR-04)                                                                          | 🔵 Propuesto   |
-| Inteligencia artificial   | Google Gemini (modo de ejecución en ADR-05)                                                                       | 🔵 Planificado |
-| IoT                       | Sensores ESP32 por BLE / Wi-Fi local                                                                              | 🔵 Planificado |
-| Backend de sincronización | Por definir                                                                                                       | ⏳ Pendiente   |
+El detalle de tareas está en el [tablero de Jira](https://uce-team-moviles.atlassian.net/jira/software/projects/PF/boards).
 
 ---
 
-## 5. Arquitectura y metodología DDD
+## 3. Stack tecnológico
 
-El proyecto se diseña con **Domain-Driven Design (DDD)**: el código se organiza por **contextos delimitados** (_bounded contexts_) y usa el **lenguaje ubicuo** del equipo. Cada contexto separa sus capas `domain`, `application`, `infrastructure` y `presentation`.
-
-<p align="center">
-  <img src="docs/images/arquitectura-sistema.png" width="900" alt="Diagrama de arquitectura offline-first de VITALIA+: capa de presentación, contextos delimitados, adaptadores de infraestructura y servicios externos" />
-</p>
-
-### Contextos delimitados
-
-| Contexto                             | Tipo       | Responsabilidad                                                    | Carpeta                                    |
-| ------------------------------------ | ---------- | ------------------------------------------------------------------ | ------------------------------------------ |
-| Atención Clínica Rural               | Core       | Interacción asistencial y registro clínico local                   | `src/contexts/clinical-care`               |
-| Comunicación Intercultural Asistida  | Core       | Comprensión entre profesional y paciente en contextos multilingües | `src/contexts/intercultural-communication` |
-| Monitoreo de Cadena de Frío          | Core       | Vigilancia térmica de biológicos y alertas                         | `src/contexts/cold-chain`                  |
-| Sincronización Offline-First         | Supporting | Persistencia local y sincronización diferida                       | `src/contexts/offline-sync`                |
-| Gestión Institucional y Trazabilidad | Supporting | Visibilidad agregada para supervisión                              | `src/contexts/institutional-traceability`  |
-
-### Lenguaje ubicuo (extracto)
-
-| Término                             | Significado                                                             |
-| ----------------------------------- | ----------------------------------------------------------------------- |
-| **Brigada médica**                  | Jornada itinerante de atención en territorio rural                      |
-| **Paciente comunitario**            | Persona atendida por la brigada en su comunidad                         |
-| **Atención**                        | Interacción clínica registrada entre profesional y paciente             |
-| **Consulta offline**                | Registro o revisión que no depende de internet                          |
-| **Interpretación clínica asistida** | Apoyo digital para comprender otra lengua; no es diagnóstico automático |
-| **Alerta térmica**                  | Notificación cuando una lectura supera un umbral de riesgo              |
-| **Sincronización**                  | Envío posterior de datos locales; nunca un requisito para operar        |
-
-> El modelo completo (subdominios, reglas de negocio RN-01 a RN-06, agregados y decisiones de arquitectura) está en **[ARCHITECTURE.md](ARCHITECTURE.md)** y en Confluence: [2. Metodología DDD](https://uce-team-moviles.atlassian.net/wiki/spaces/VI/pages/3801090) · [4.1 Arquitectura del sistema](https://uce-team-moviles.atlassian.net/wiki/spaces/VI/pages/3833896).
+| Pieza                   | Tecnología                                                          |
+| ----------------------- | ------------------------------------------------------------------- |
+| App móvil               | React Native 0.88 · **Expo SDK 58** · TypeScript 6                  |
+| core-api                | **Python 3.12 + FastAPI** · DDD y arquitectura hexagonal            |
+| Servicio de IA          | Python + FastAPI · Faster-Whisper, NLLB-200, MMS-TTS y Gemini       |
+| Base de datos           | **Supabase** (Postgres, Auth y Realtime) · migraciones con su CLI   |
+| Audio temporal          | **Redis** sin persistencia: el audio se borra al generar el resumen |
+| Simulador IoT           | Python · envía lecturas a core-api                                  |
+| Monorepo                | **Turborepo** + workspaces de npm · `uv` para Python                |
+| Ejecución local         | **Docker Compose**                                                  |
+| Calidad                 | ESLint · Prettier · ruff · pytest · commitlint + husky              |
+| Límites de arquitectura | **import-linter** (core-api) · **eslint-plugin-boundaries** (app)   |
+| CI                      | GitHub Actions                                                      |
 
 ---
 
-## 6. Diseño UI/UX
-
-Sistema de diseño **v4 · Kinti · Ecuador**: paleta Blanco · Verde · Azul (rojo solo para alertas), acento tricolor de Ecuador en el borde inferior, iconografía Lucide y Atomic Design en modo claro y oscuro.
-
-**Modo claro**
-<p align="center">
-  <img src="docs/images/pantallas-modo-claro.jpg" width="900" alt="Las 9 pantallas de VITALIA+ en modo claro: splash, login, Kinti en reposo, Kinti escuchando, chat de validación, resumen, preparar cadena de frío, monitoreo térmico y configuración" />
-</p>
-
-**Modo oscuro**
-<p align="center">
-  <img src="docs/images/pantallas-modo-oscuro.jpg" width="900" alt="Las 9 pantallas de VITALIA+ en modo oscuro" />
-</p>
-
-<details>
-<summary><strong>Arquitectura de información y flujos de navegación v4</strong></summary>
-<br/>
-<p align="center">
-  <img src="docs/images/arquitectura-informacion.png" width="900" alt="Arquitectura de información v4: Splash, Login, app principal con 3 pestañas (Kinti, Resumen, Cadena de frío) y Configuración" />
-</p>
-<p align="center">
-  <img src="docs/images/flujos-navegacion.png" width="900" alt="Flujo A: consulta con Kinti y chat de validación. Flujo B: preparación y monitoreo de la cadena de frío" />
-</p>
-</details>
-
-- **Prototipo interactivo:** [Figma Design](https://www.figma.com/design/NyAOBh4OKp3TFtsRziM0rb/VITALIA-%E2%80%93-App-Prototipo-Interactivo--Light---Dark-?node-id=0-1)
-- **Sistema de diseño (Atomic Design):** [FigJam Board](https://www.figma.com/board/lALszGYg20pGfiIRWjwbRl/VITALIA-%E2%80%93-Sistema-de-Dise%C3%B1o-y-Prototipo--Light---Dark-Mode-?node-id=82-2)
-
----
-
-## 7. Herramientas colaborativas
-
-| Herramienta                                                                           | Uso en el proyecto                                              | Enlace                                                                                                                                              |
-| ------------------------------------------------------------------------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| <img src="https://cdn.simpleicons.org/jira/0052CC" width="16" /> **Jira**             | Backlog, tareas y seguimiento del proyecto **VITAL IA (PF)**    | [Tablero](https://uce-team-moviles.atlassian.net/jira/software/projects/PF/boards)                                                                  |
-| <img src="https://cdn.simpleicons.org/confluence/172B4D" width="16" /> **Confluence** | Documentación: negocio, DDD, diseño y arquitectura              | [Espacio Vital IA](https://uce-team-moviles.atlassian.net/wiki/spaces/VI/overview)                                                                  |
-| <img src="https://cdn.simpleicons.org/figma" width="16" /> **Figma**                  | Prototipo interactivo de la app (claro / oscuro)                | [Prototipo](https://www.figma.com/design/NyAOBh4OKp3TFtsRziM0rb/VITALIA-%E2%80%93-App-Prototipo-Interactivo--Light---Dark-?node-id=0-1)             |
-| <img src="https://cdn.simpleicons.org/figma" width="16" /> **FigJam**                 | Sistema de diseño atómico, arquitectura de información y flujos | [Tablero](https://www.figma.com/board/lALszGYg20pGfiIRWjwbRl/VITALIA-%E2%80%93-Sistema-de-Dise%C3%B1o-y-Prototipo--Light---Dark-Mode-?node-id=82-2) |
-| <img src="https://cdn.simpleicons.org/github/181717" width="16" /> **GitHub**         | Código fuente, ramas y pull requests                            | [Repositorio](https://github.com/kachiliquingal/vitalia-app)                                                                                        |
-
-> Jira y Confluence requieren acceso del equipo. Los commits y ramas que incluyen la clave de la tarea (por ejemplo `PF-14`) aparecen automáticamente en Jira.
-
----
-
-## 8. Estructura del repositorio
+## 4. Estructura del monorepo
 
 ```text
 vitalia-app/
-├── .github/                        Plantilla de pull request
-├── .husky/                         Ganchos de Git (validación de commits)
-├── assets/                         Íconos y splash de la app
-├── docs/images/                    Diseño, diagramas y logotipo
-├── src/
-│   ├── app/                        Aplicación: navegación y pantallas transversales
-│   │   ├── navigation/             RootNavigator (stack) · MainTabs (3 pestañas)
-│   │   └── screens/                Splash · Login · Configuración
-│   ├── contexts/                   Un módulo por contexto delimitado (DDD)
-│   │   ├── clinical-care/          Atención Clínica Rural (Core)
-│   │   ├── intercultural-communication/  Comunicación Intercultural (Core)
-│   │   ├── cold-chain/             Cadena de Frío (Core)
-│   │   ├── offline-sync/           Sincronización Offline-First (Supporting)
-│   │   └── institutional-traceability/   Trazabilidad (Supporting)
-│   │       ├── domain/             Entidades, value objects, reglas y puertos
-│   │       ├── application/        Casos de uso
-│   │       ├── infrastructure/     Adaptadores: SQLite, IA, BLE, sincronización
-│   │       └── presentation/       Pantallas y componentes del contexto
-│   └── shared/
-│       ├── kernel/                 Tipos comunes entre contextos
-│       ├── theme/                  Tokens de color, tipografía y espaciado (claro / oscuro)
-│       └── ui/                     Atomic Design: atoms · molecules · organisms · templates
-├── App.tsx                         Punto de entrada de la app
-├── ARCHITECTURE.md                 Arquitectura, DDD y decisiones (ADR)
-├── CONTRIBUTING.md                 Guía de contribución: ramas, commits y PR
-├── CODE_OF_CONDUCT.md · SECURITY.md · LICENSE
-└── package.json                    Dependencias y scripts
+├── apps/
+│   └── mobile/                 App Expo para el médico (Jessiel)
+├── services/
+│   ├── core-api/               Dominio y API, un paquete por contexto (Liz)
+│   └── ai/                     Voz, traducción, resumen y voz al paciente (Alex)
+├── tools/
+│   └── iot-sim/                Simulador de sensores médicos (Kléber)
+├── packages/
+│   └── contracts/              OpenAPI y tipos TypeScript generados
+├── supabase/                   Migraciones y seed (CLI de Supabase)
+├── docs/
+│   ├── adr/                    Decisiones de arquitectura
+│   ├── ddd/                    Contextos, lenguaje ubicuo y reglas
+│   ├── modelo-datos/           Diagrama ER y diccionario de datos
+│   └── images/                 Logotipo y diagramas
+├── .github/                    CI, plantilla de PR y CODEOWNERS
+├── docker-compose.yml          Redis, core-api, ai e iot-sim
+├── turbo.json                  Tareas del monorepo
+└── Makefile                    Atajos para quien tenga make
 ```
 
-Alias de importación disponibles: `@app/*`, `@contexts/*` y `@shared/*`.
+Cada carpeta tiene su propio `README.md` con sus comandos.
 
 ---
 
-## 9. Guía de desarrollo local
+## 5. Arquitectura y DDD
 
-### Requisitos previos
+El backend sigue **Domain-Driven Design** con **arquitectura hexagonal**: el dominio no conoce la infraestructura, y entre ambos van los casos de uso.
 
-| Herramienta                   | Versión                   | Notas                                                                                                                                        |
-| ----------------------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Node.js](https://nodejs.org) | **22 LTS** (ver `.nvmrc`) | Incluye npm                                                                                                                                  |
-| [Git](https://git-scm.com)    | Reciente                  |                                                                                                                                              |
-| **Expo Go**                   | Compatible con **SDK 58** | [Google Play](https://play.google.com/store/apps/details?id=host.exp.exponent) · [App Store](https://apps.apple.com/app/expo-go/id982107779) |
-| Emulador (opcional)           | Android Studio o Xcode    | Solo si no usas un celular físico                                                                                                            |
+### Contextos delimitados
 
-### Instalación
+| Contexto               | Tipo      | Responsabilidad                                                           | Dueño      |
+| ---------------------- | --------- | ------------------------------------------------------------------------- | ---------- |
+| **Atención Clínica**   | Principal | Consulta, validación médica, resumen, diagnóstico, tratamiento y guardado | Liz        |
+| **Pacientes y Agenda** | Soporte   | Paciente, alergias, Consentimiento de Audio, agenda del día y expediente  | Liz        |
+| **Asistencia Kinti**   | Soporte   | Escucha, interpretación, dictado, diálogo de cierre y Audio Temporal      | Alex y Liz |
+| **Signos Vitales**     | Genérico  | Lecturas, rangos, alertas y validación del médico                         | Kléber     |
+| **Cuenta y Plan**      | Genérico  | Perfil profesional, Cuota Diaria, bloqueo y plan                          | Liz        |
+
+### Límites verificados en el CI
+
+Los límites no se quedan en el papel: el CI de cada pull request los revisa.
+
+- **core-api:** `import-linter` comprueba que las capas solo importen hacia abajo, que los dominios de los contextos no se importen entre sí y que el dominio no use frameworks.
+- **App móvil:** `eslint-plugin-boundaries` impide importar entre contextos o desde el dominio hacia capas externas.
+
+Más detalle en **[ARCHITECTURE.md](ARCHITECTURE.md)** y en las [decisiones de arquitectura](docs/adr/README.md).
+
+---
+
+## 6. Desarrollo local
+
+### Requisitos
+
+| Herramienta                                                       | Para qué                           |
+| ----------------------------------------------------------------- | ---------------------------------- |
+| [Node.js](https://nodejs.org) **22 LTS** (ver `.nvmrc`)           | Monorepo, app móvil y herramientas |
+| [uv](https://docs.astral.sh/uv/getting-started/installation/)     | Servicios Python                   |
+| [Docker Desktop](https://www.docker.com/products/docker-desktop/) | Redis, servicios y Supabase local  |
+| **Expo Go** para SDK 58                                           | Probar la app en el celular        |
+
+Instalar `uv` en Windows (PowerShell): `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`
+
+> [!TIP]
+> En Windows, clona el repositorio en una ruta corta (por ejemplo `D:\Proyectos\vitalia-app`) y activa rutas largas en Git con `git config --global core.longpaths true`. Algunas carpetas de `node_modules` superan el límite de 260 caracteres.
+
+### Primera vez
 
 ```bash
-# 1. Clonar el repositorio
 git clone https://github.com/kachiliquingal/vitalia-app.git
 cd vitalia-app
+npm install                          # todo el monorepo; activa la validación de commits
+cd services/core-api && uv sync      # repite en services/ai y tools/iot-sim si trabajas ahí
+```
 
-# 2. Instalar dependencias (también activa la validación de commits)
-npm install
+### Comandos del día a día
 
-# 3. Iniciar el servidor de desarrollo
+| Comando               | Qué hace                                                        |
+| --------------------- | --------------------------------------------------------------- |
+| `npm run docker:up`   | Levanta Redis, core-api (`:8000`) y ai (`:8001`) en Docker      |
+| `npm run docker:down` | Detiene los contenedores                                        |
+| `npm run docker:iot`  | Arranca el simulador IoT                                        |
+| `npm run db:start`    | Levanta Supabase local (Postgres, Auth, Realtime y Studio)      |
+| `npm run db:reset`    | Aplica las migraciones y el seed desde cero                     |
+| `npm run lint`        | Lint de todo el monorepo, incluidos los límites de arquitectura |
+| `npm test`            | Pruebas de todo el monorepo                                     |
+| `npm run check`       | Lint, tipos, pruebas y formato: **ejecútalo antes de cada PR**  |
+
+Para trabajar en una sola parte: `npx turbo run lint test --filter=@vitalia/core-api` (o `@vitalia/mobile`, `@vitalia/ai`, `@vitalia/iot-sim`).
+
+### App móvil
+
+```bash
+cd apps/mobile
 npx expo start
 ```
 
-- **Android:** escanea el código QR desde la app **Expo Go**.
-- **iOS:** escanea el código QR con la cámara y ábrelo en **Expo Go**.
-- **Emulador:** presiona `a` (Android) o `i` (iOS) en la terminal.
-
-> [!TIP]
-> El celular y la computadora deben estar en la **misma red Wi-Fi**. Si no es posible, usa `npx expo start --tunnel`.
-
-### Scripts disponibles
-
-| Comando                           | Qué hace                                              |
-| --------------------------------- | ----------------------------------------------------- |
-| `npm start`                       | Inicia el servidor de desarrollo de Expo              |
-| `npm run android` / `npm run ios` | Abre la app en el emulador correspondiente            |
-| `npm run typecheck`               | Verifica los tipos de TypeScript                      |
-| `npm run lint`                    | Revisa el código con ESLint                           |
-| `npm run format`                  | Formatea el código con Prettier                       |
-| `npm run check`                   | Ejecuta typecheck + lint + formato (antes de cada PR) |
-
-### Agregar dependencias
-
-Usa siempre `npx expo install <paquete>` en lugar de `npm install <paquete>`: instala la versión compatible con Expo SDK 58.
-
-### Problemas frecuentes
-
-| Problema                                               | Solución                                    |
-| ------------------------------------------------------ | ------------------------------------------- |
-| Expo Go dice que el proyecto es incompatible           | Actualiza Expo Go a la versión para SDK 58  |
-| Cambios que no se reflejan o errores extraños de caché | `npx expo start -c` (limpia la caché)       |
-| El celular no encuentra el servidor                    | Misma red Wi-Fi o `npx expo start --tunnel` |
+Escanea el código QR con **Expo Go**. El celular y la computadora deben estar en la misma red Wi-Fi.
 
 ---
 
-## 10. Flujo de trabajo con Git
+## 7. Flujo de trabajo
 
-Usamos **Conventional Commits en español**: el tipo va en inglés y todo lo demás en español. Cada commit y cada rama incluyen la clave de la tarea de Jira.
+1. Crea tu tarea dentro de tu épica en Jira y muévela a **En curso (DEV)**.
+2. Crea una rama desde `main`: `tipo/PF-XX-descripcion-corta`.
+3. Haz commits pequeños con el formato `tipo(alcance): descripción (PF-XX)`.
+4. Ejecuta `npm run check` y abre un pull request hacia `main`.
+5. El CI debe quedar en verde y alguien del equipo revisa antes de integrar.
 
-```bash
-# Rama
-git checkout -b feat/PF-21-alerta-preventiva-cadena-frio
+La clave de la tarea en ramas, commits y pull requests hace que aparezcan solos en Jira.
 
-# Commit
-git commit -m "feat(cold-chain): agregar alerta preventiva entre 7,0 y 7,9 °C (PF-21)"
-```
-
-- `main` es la rama principal; el trabajo se integra mediante **pull requests**.
-- Los mensajes de commit se validan automáticamente con **commitlint**.
-
-Guía completa de ramas, commits y pull requests: **[CONTRIBUTING.md](CONTRIBUTING.md)**.
+Guía completa: **[CONTRIBUTING.md](CONTRIBUTING.md)**.
 
 ---
 
-## 11. Licencia
+## 8. Herramientas del equipo
+
+| Herramienta    | Uso                                                   | Enlace                                                                             |
+| -------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| **Jira**       | Épicas, tareas y daily del proyecto **VITAL IA (PF)** | [Tablero](https://uce-team-moviles.atlassian.net/jira/software/projects/PF/boards) |
+| **Confluence** | Documentación del negocio, DDD, diseño y arquitectura | [Espacio Vital IA](https://uce-team-moviles.atlassian.net/wiki/spaces/VI/overview) |
+| **Figma**      | Diseño de las pantallas y prototipo                   | Enlace en Confluence                                                               |
+| **GitHub**     | Código, pull requests y CI                            | [Repositorio](https://github.com/kachiliquingal/vitalia-app)                       |
+
+---
+
+## 9. Licencia
 
 Distribuido bajo la licencia **[MIT](LICENSE)** © 2026 Grupo 9 · VITALIA+.
 
