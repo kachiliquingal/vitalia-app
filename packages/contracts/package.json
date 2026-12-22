@@ -1,0 +1,6 @@
+{
+  "name": "@vitalia/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "VITALIA+ · contrato de la API (OpenAPI) y tipos TypeScript generados para la app"
+}
