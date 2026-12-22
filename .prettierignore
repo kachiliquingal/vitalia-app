@@ -8,3 +8,4 @@ package-lock.json
 .venv/
 *.py
 uv.lock
+.import_linter_cache/
