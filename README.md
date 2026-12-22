@@ -133,6 +133,10 @@ Cada carpeta tiene su propio `README.md` con sus comandos.
 
 El backend sigue **Domain-Driven Design** con **arquitectura hexagonal**: el dominio no conoce la infraestructura, y entre ambos van los casos de uso.
 
+<p align="center">
+  <img src="docs/images/arquitectura-ddd-hexagonal.png" width="900" alt="Izquierda: los cinco contextos delimitados de VITALIA+ (Atención Clínica como principal; Asistencia Kinti y Pacientes y Agenda de soporte; Signos Vitales y Cuenta y Plan genéricos) con el lenguaje ubicuo. Derecha: arquitectura hexagonal con la app y los sensores simulados como entradas, y el motor de IA y la persistencia en Supabase y Redis como salidas." />
+</p>
+
 ### Contextos delimitados
 
 | Contexto               | Tipo      | Responsabilidad                                                           | Dueño      |
