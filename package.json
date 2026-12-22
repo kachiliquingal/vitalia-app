@@ -13,15 +13,23 @@
   "scripts": {
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "prepare": "husky"
+    "prepare": "husky",
+    "dev": "turbo run dev",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "build": "turbo run build",
+    "check": "turbo run lint typecheck test && prettier --check ."
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "husky": "^9.1.7",
-    "prettier": "^3.10.2"
+    "prettier": "^3.10.2",
+    "turbo": "^2.11.17"
   },
   "engines": {
     "node": ">=22"
-  }
+  },
+  "packageManager": "npm@10.9.9"
 }
