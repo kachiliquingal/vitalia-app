@@ -6,6 +6,13 @@ node_modules/
 # ── Turborepo ─────────────────────────────────
 .turbo/
 
+# ── Python ────────────────────────────────────
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
 # ── Expo ──────────────────────────────────────
 .expo/
 dist/

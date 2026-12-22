@@ -1,0 +1,4 @@
+"""Signos Vitales · capa api.
+
+Rutas HTTP de FastAPI que llaman a los casos de uso.
+"""

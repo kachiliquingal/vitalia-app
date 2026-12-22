@@ -1,0 +1,80 @@
+[project]
+name = "vitalia-core-api"
+version = "0.1.0"
+description = "VITALIA+ · core-api: dominio y API con DDD y arquitectura hexagonal"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.27",
+    "import-linter>=2.1",
+    "pytest>=8",
+    "ruff>=0.6",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+# ── Límites de la arquitectura (import-linter) ─────────────────────────────
+# Se ejecutan con `lint-imports` en el CI de cada pull request.
+# Plan de Backend v2, secciones 3.1, 3.2 y 3.5.
+
+[tool.importlinter]
+root_package = "app"
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Hexagonal: en cada contexto, api > infraestructura > aplicacion > dominio"
+type = "layers"
+layers = ["api", "infraestructura", "aplicacion", "dominio"]
+containers = [
+    "app.contextos.atencion_clinica",
+    "app.contextos.pacientes_agenda",
+    "app.contextos.asistencia_kinti",
+    "app.contextos.signos_vitales",
+    "app.contextos.cuenta_plan",
+]
+
+[[tool.importlinter.contracts]]
+name = "Los dominios de los contextos son independientes entre sí"
+type = "independence"
+modules = [
+    "app.contextos.atencion_clinica.dominio",
+    "app.contextos.pacientes_agenda.dominio",
+    "app.contextos.asistencia_kinti.dominio",
+    "app.contextos.signos_vitales.dominio",
+    "app.contextos.cuenta_plan.dominio",
+]
+
+[[tool.importlinter.contracts]]
+name = "El dominio no depende de frameworks ni de librerías de infraestructura"
+type = "forbidden"
+source_modules = [
+    "app.contextos.atencion_clinica.dominio",
+    "app.contextos.pacientes_agenda.dominio",
+    "app.contextos.asistencia_kinti.dominio",
+    "app.contextos.signos_vitales.dominio",
+    "app.contextos.cuenta_plan.dominio",
+]
+forbidden_modules = ["fastapi", "starlette", "uvicorn", "httpx"]
+
+[[tool.importlinter.contracts]]
+name = "El núcleo compartido no conoce a los contextos"
+type = "forbidden"
+source_modules = ["app.compartido"]
+forbidden_modules = ["app.contextos"]
