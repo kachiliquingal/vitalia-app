@@ -1,0 +1,83 @@
+# VITALIA+ · entorno local completo (Plan de Backend v2, sección 2.3)
+#
+# Supabase (Postgres, Auth, Realtime y Studio) no va aquí: lo levanta su CLI
+# con `npm run db:start`. Los servicios lo alcanzan en el puerto 54322 del host.
+
+name: vitalia
+
+services:
+  redis:
+    image: redis:7.4-alpine
+    # Sin persistencia: el Audio Temporal nunca se escribe en disco (regla 9)
+    command: ['redis-server', '--save', '', '--appendonly', 'no']
+    ports:
+      - '6379:6379'
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  core-api:
+    build: ./services/core-api
+    ports:
+      - '8000:8000'
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      AI_SERVICE_URL: http://ai:8001
+      DATABASE_URL: postgresql://postgres:postgres@host.docker.internal:54322/postgres
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'python',
+          '-c',
+          "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')",
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  ai:
+    build: ./services/ai
+    ports:
+      - '8001:8001'
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      MODELS_DIR: /models
+    volumes:
+      # Los modelos se descargan una sola vez y quedan en este volumen (AJ-06)
+      - modelos-ia:/models
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'python',
+          '-c',
+          "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')",
+        ]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  iot-sim:
+    build: ./tools/iot-sim
+    # Solo arranca con `npm run docker:iot` (perfil iot)
+    profiles: ['iot']
+    environment:
+      CORE_API_URL: http://core-api:8000
+      INTERVALO_SEG: '2'
+    depends_on:
+      core-api:
+        condition: service_healthy
+
+volumes:
+  modelos-ia:
