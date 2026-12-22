@@ -1,0 +1,48 @@
+# Plantilla reutilizable de CI para los servicios Python del monorepo (DEV-06).
+# Cada servicio la llama desde ci.yml con su carpeta.
+
+name: Servicio Python
+
+on:
+  workflow_call:
+    inputs:
+      working-directory:
+        description: Carpeta del servicio, por ejemplo services/core-api
+        required: true
+        type: string
+      import-linter:
+        description: Ejecutar los contratos de arquitectura (lint-imports)
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  verificar:
+    name: Lint y pruebas
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ${{ inputs.working-directory }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: '3.12'
+          enable-cache: true
+
+      - name: Instalar dependencias
+        run: uv sync --frozen
+
+      - name: Ruff (lint)
+        run: uv run ruff check --output-format=github .
+
+      - name: Ruff (formato)
+        run: uv run ruff format --check .
+
+      - name: Contratos de arquitectura (import-linter)
+        if: ${{ inputs.import-linter }}
+        run: uv run lint-imports
+
+      - name: Pruebas
+        run: uv run pytest

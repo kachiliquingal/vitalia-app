@@ -1,0 +1,90 @@
+# CI de VITALIA+: se ejecuta en cada pull request y en cada push a main.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TURBO_TELEMETRY_DISABLED: 1
+  DO_NOT_TRACK: 1
+
+jobs:
+  commits:
+    name: Mensajes de commit
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Revisar commits del pull request con commitlint
+        run: >
+          npx commitlint
+          --from ${{ github.event.pull_request.base.sha }}
+          --to ${{ github.event.pull_request.head.sha }}
+          --verbose
+
+  mobile:
+    name: App móvil
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Lint (incluye límites de arquitectura) y tipos
+        run: npx turbo run lint typecheck --filter=@vitalia/mobile
+      - name: Formato
+        run: npx prettier --check .
+
+  core-api:
+    name: core-api
+    uses: ./.github/workflows/python-service.yml
+    with:
+      working-directory: services/core-api
+      import-linter: true
+
+  ai:
+    name: Servicio de IA
+    uses: ./.github/workflows/python-service.yml
+    with:
+      working-directory: services/ai
+
+  iot-sim:
+    name: Simulador IoT
+    uses: ./.github/workflows/python-service.yml
+    with:
+      working-directory: tools/iot-sim
+
+  docker:
+    name: Docker Compose
+    needs: [core-api, ai]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Construir y levantar los servicios
+        run: docker compose up -d --build --wait --wait-timeout 120
+      - name: Comprobar /health
+        run: |
+          curl --fail --silent http://localhost:8000/health
+          curl --fail --silent http://localhost:8001/health
+      - name: Mostrar logs si algo falla
+        if: failure()
+        run: docker compose logs
+      - name: Detener
+        if: always()
+        run: docker compose down

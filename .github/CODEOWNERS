@@ -1,0 +1,19 @@
+# Responsables por carpeta: GitHub les pide revisión automáticamente
+# cuando un pull request toca su parte.
+
+# Por defecto: repositorio, CI y Docker
+*                     @kachiliquingal
+
+/apps/mobile/         @JessielCH
+/services/core-api/   @LizPillajo
+/supabase/            @LizPillajo
+/services/ai/         @aatituanau
+/tools/iot-sim/       @kachiliquingal
+/packages/contracts/  @JessielCH @LizPillajo
+
+# El dominio de Signos Vitales vive en core-api pero su dueño es Alejo (AJ-07)
+/services/core-api/app/contextos/signos_vitales/  @kachiliquingal @LizPillajo
+
+/.github/             @kachiliquingal
+/docker-compose.yml   @kachiliquingal
+/turbo.json           @kachiliquingal
