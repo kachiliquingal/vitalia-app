@@ -1,0 +1,12 @@
+{
+  "name": "@vitalia/iot-sim",
+  "version": "0.1.0",
+  "private": true,
+  "description": "VITALIA+ · simulador IoT (Python). Este package.json solo conecta el simulador con Turborepo.",
+  "scripts": {
+    "start": "uv run python -m iot_sim",
+    "lint": "uv run ruff check . && uv run ruff format --check .",
+    "format": "uv run ruff format . && uv run ruff check --fix .",
+    "test": "uv run pytest"
+  }
+}
