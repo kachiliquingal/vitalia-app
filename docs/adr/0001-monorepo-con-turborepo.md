@@ -2,7 +2,7 @@
 
 - **Estado:** Aceptada
 - **Fecha:** 2026-12-22
-- **Responsable:** Kléber Chiliquinga
+- **Responsable:** Kleber Chiliquinga
 - **Tarea de Jira:** PF-20
 
 ## Contexto

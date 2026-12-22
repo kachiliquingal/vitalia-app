@@ -74,7 +74,7 @@ La meta es reducir **hasta un 60 %** el tiempo de registro. La app funciona **en
 | Integrante             | GitHub                                               | Responsabilidad principal                         |
 | ---------------------- | ---------------------------------------------------- | ------------------------------------------------- |
 | **Jessiel Chasiguano** | [@JessielCH](https://github.com/JessielCH)           | Líder de grupo · App móvil (front) · Diseño UI/UX |
-| **Kléber Chiliquinga** | [@kachiliquingal](https://github.com/kachiliquingal) | IoT simulado · Repositorio, CI/CD y QA            |
+| **Kleber Chiliquinga** | [@kachiliquingal](https://github.com/kachiliquingal) | IoT simulado · Repositorio, CI/CD y QA            |
 | **Liz Pillajo**        | [@LizPillajo](https://github.com/LizPillajo)         | Backend (core-api) y base de datos en Supabase    |
 | **Alex Tituaña**       | [@aatituanau](https://github.com/aatituanau)         | Servicio de IA: voz, traducción Kichwa y resumen  |
 
@@ -110,7 +110,7 @@ vitalia-app/
 │   ├── core-api/               Dominio y API, un paquete por contexto (Liz)
 │   └── ai/                     Voz, traducción, resumen y voz al paciente (Alex)
 ├── tools/
-│   └── iot-sim/                Simulador de sensores médicos (Kléber)
+│   └── iot-sim/                Simulador de sensores médicos (Kleber)
 ├── packages/
 │   └── contracts/              OpenAPI y tipos TypeScript generados
 ├── supabase/                   Migraciones y seed (CLI de Supabase)
@@ -140,7 +140,7 @@ El backend sigue **Domain-Driven Design** con **arquitectura hexagonal**: el dom
 | **Atención Clínica**   | Principal | Consulta, validación médica, resumen, diagnóstico, tratamiento y guardado | Liz        |
 | **Pacientes y Agenda** | Soporte   | Paciente, alergias, Consentimiento de Audio, agenda del día y expediente  | Liz        |
 | **Asistencia Kinti**   | Soporte   | Escucha, interpretación, dictado, diálogo de cierre y Audio Temporal      | Alex y Liz |
-| **Signos Vitales**     | Genérico  | Lecturas, rangos, alertas y validación del médico                         | Kléber     |
+| **Signos Vitales**     | Genérico  | Lecturas, rangos, alertas y validación del médico                         | Kleber     |
 | **Cuenta y Plan**      | Genérico  | Perfil profesional, Cuota Diaria, bloqueo y plan                          | Liz        |
 
 ### Límites verificados en el CI
