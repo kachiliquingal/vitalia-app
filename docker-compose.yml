@@ -75,6 +75,7 @@ services:
     environment:
       CORE_API_URL: http://core-api:8000
       INTERVALO_SEG: '2'
+      ESCENARIO: ${ESCENARIO:-normal}
     depends_on:
       core-api:
         condition: service_healthy
