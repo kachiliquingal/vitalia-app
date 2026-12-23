@@ -26,7 +26,7 @@ export function PrimaryButton({ label, onPress, variant = 'primary' }: PrimaryBu
         },
       ]}
     >
-      <Text style={[styles.label, { color: isPrimary ? '#FFFFFF' : colors.text }]}>{label}</Text>
+      <Text style={[styles.label, { color: isPrimary ? colors.onCta : colors.text }]}>{label}</Text>
     </Pressable>
   );
 }

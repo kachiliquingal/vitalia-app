@@ -29,6 +29,7 @@ export interface ColorTokens {
   surfaceElevated: string;
   primary: string;
   cta: string;
+  onCta: string;
   accent: string;
   selection: string;
   critical: string;
@@ -44,6 +45,7 @@ export const lightColors: ColorTokens = {
   surfaceElevated: '#E6F4EE',
   primary: palette.verdeBosque,
   cta: palette.verdeVitalia,
+  onCta: palette.blancoSalud,
   accent: palette.esmeraldaVida,
   selection: palette.azulSeleccion,
   critical: palette.rojoCritico,
@@ -59,6 +61,7 @@ export const darkColors: ColorTokens = {
   surfaceElevated: '#163B32',
   primary: '#EDF8F4',
   cta: palette.esmeraldaVida,
+  onCta: palette.blancoSalud,
   accent: palette.esmeraldaVida,
   selection: palette.azulSeleccion,
   critical: palette.rojoCritico,
