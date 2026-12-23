@@ -10,7 +10,7 @@ npx supabase start    # levanta Postgres, Auth, Realtime y Studio en Docker
 npx supabase db reset # aplica migrations/ y seed.sql desde cero
 ```
 
-- `migrations/`: migraciones SQL de las 7 tablas del Plan de Backend v2 (BCK-02a).
+- `migrations/`: migraciones SQL de las 10 tablas del Plan de Backend v2 (BCK-02a).
 - `seed.sql`: datos ficticios de demo (BCK-02b y BCK-30).
 
 Nunca subas claves reales: los valores locales salen de `npx supabase status`.
