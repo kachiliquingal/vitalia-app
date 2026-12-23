@@ -99,9 +99,9 @@ turnos,consulta_id,uuid,NO,null
 turnos,medico_id,uuid,NO,null
 turnos,orden,integer,NO,null
 turnos,tipo,USER-DEFINED,NO,null
-turnos,hablante,USER-DEFINED,NO,
-turnos,idioma,USER-DEFINED,NO,
-turnos,texto_original,text,NO,
-turnos,texto_traducido,text,YES,
-turnos,marca_sensor,text,YES,
+turnos,hablante,USER-DEFINED,NO,null
+turnos,idioma,USER-DEFINED,NO,null
+turnos,texto_original,text,NO,null
+turnos,texto_traducido,text,YES,null
+turnos,marca_sensor,text,YES,null
 turnos,creado_en,timestamp with time zone,NO,now()
