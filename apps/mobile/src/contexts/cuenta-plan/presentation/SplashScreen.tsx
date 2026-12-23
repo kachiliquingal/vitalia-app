@@ -1,52 +1,49 @@
 import { useNavigation } from '@react-navigation/native';
-import { useEffect } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { CONTEXTO_CUENTA_PLAN } from '@contexts/cuenta-plan/domain';
 import type { AppNavigationProp } from '@shared/navigation';
 import { spacing, typography, useAppTheme } from '@shared/theme';
-import { EcuadorAccentBar } from '@shared/ui/atoms/EcuadorAccentBar';
 import { PrimaryButton } from '@shared/ui/atoms/PrimaryButton';
 
-const SPLASH_DURATION_MS = 1200;
-
-/** Pantalla 01 · Splash · Inicio. */
+/** Pantalla 01 · Splash · Inicio (Prototipo V3: logo, lema y botón «Comenzar»). */
 export function SplashScreen() {
   const navigation = useNavigation<AppNavigationProp>();
   const { colors } = useAppTheme();
 
-  useEffect(() => {
-    const timer = setTimeout(() => navigation.replace('Login'), SPLASH_DURATION_MS);
-    return () => clearTimeout(timer);
-  }, [navigation]);
-
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.surface }]}>
       <View style={styles.center}>
-        <Text style={[styles.brand, { color: colors.primary }]}>
-          VITALIA<Text style={{ color: colors.accent }}>+</Text>
+        <Text style={[styles.brand, { color: colors.text }]}>
+          VITALIA<Text style={{ color: colors.primary }}>+</Text>
         </Text>
+        <Text style={[styles.tagline, { color: colors.text }]}>Tú conecta, Kinti documenta.</Text>
         <Text style={[styles.subtitle, { color: colors.textMuted }]}>
-          Tú conecta, Kinti documenta · {CONTEXTO_CUENTA_PLAN}
+          Asistente clínico por voz, sensores médicos e intérprete intercultural en tiempo real.
         </Text>
-        <ActivityIndicator color={colors.accent} style={styles.loader} />
-        <PrimaryButton label="Ir a Iniciar sesión" onPress={() => navigation.replace('Login')} />
       </View>
-      <EcuadorAccentBar />
-    </View>
+
+      <View style={styles.footer}>
+        <PrimaryButton label="Comenzar" onPress={() => navigation.replace('Login')} />
+        <Text style={[styles.legal, { color: colors.textMuted }]}>
+          Cumplimiento LOPDP · Datos clínicos cifrados
+        </Text>
+      </View>
+    </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
+  container: { flex: 1, justifyContent: 'space-between', padding: spacing.xl },
   center: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: spacing.md,
-    padding: spacing.lg,
+    gap: spacing.sm,
   },
-  brand: { ...typography.brand, letterSpacing: 3 },
-  subtitle: { ...typography.label, textAlign: 'center' },
-  loader: { marginVertical: spacing.sm },
+  brand: { ...typography.brand, letterSpacing: 1.5 },
+  tagline: { ...typography.subtitle, textAlign: 'center', marginTop: spacing.sm },
+  subtitle: { fontSize: 15, lineHeight: 22, textAlign: 'center', maxWidth: 320 },
+  footer: { gap: spacing.md, paddingBottom: spacing.md },
+  legal: { ...typography.label, textAlign: 'center' },
 });

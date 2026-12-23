@@ -1,4 +1,4 @@
-/** Espaciados y radios · Sistema de Diseño VITALIA. */
+/** Espaciados y radios · Sistema de Diseño VITALIA+ Azul v3. */
 export const spacing = {
   xs: 4,
   sm: 8,
@@ -9,8 +9,9 @@ export const spacing = {
 } as const;
 
 export const radius = {
+  button: 14,
   row: 16,
-  card: 22,
+  card: 20,
   pill: 999,
 } as const;
 
