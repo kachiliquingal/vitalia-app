@@ -29,23 +29,43 @@ BEGIN
   RESTART IDENTITY CASCADE;
   ALTER SEQUENCE public.seq_numero_hc RESTART WITH 1;  -- para que vuelva a empezar en HC-0001
 
-  -- 0. Usuarios en Supabase Auth (para que funcione en local y en Cloud)
+  -- 0. Usuarios e identidades en Supabase Auth (compatible con local y Cloud)
   INSERT INTO auth.users (
-    id, instance_id, aud, role, email, email_confirmed_at,
+    id, instance_id, aud, role, email, encrypted_password, email_confirmed_at,
+    confirmation_token, recovery_token, email_change_token_new, email_change,
     raw_app_meta_data, raw_user_meta_data, created_at, updated_at
   )
   VALUES
     (
       v_medico_1, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
-      'maria.quishpe@vitalia.ec', now(),
+      'maria.quishpe@vitalia.ec', extensions.crypt('VitaliaLocal2026!', extensions.gen_salt('bf')), now(),
+      '', '', '', '',
       '{"provider":"email","providers":["email"]}'::jsonb,
       '{"nombres":"Dra. María Elena Quishpe"}'::jsonb, now(), now()
     ),
     (
       v_medico_2, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
-      'carlos.andrade@vitalia.ec', now(),
+      'carlos.andrade@vitalia.ec', extensions.crypt('VitaliaLocal2026!', extensions.gen_salt('bf')), now(),
+      '', '', '', '',
       '{"provider":"email","providers":["email"]}'::jsonb,
       '{"nombres":"Dr. Carlos Andrade"}'::jsonb, now(), now()
+    )
+  ON CONFLICT DO NOTHING;
+
+  INSERT INTO auth.identities (
+    id, user_id, provider_id, provider, identity_data,
+    last_sign_in_at, created_at, updated_at
+  )
+  VALUES
+    (
+      gen_random_uuid(), v_medico_1, v_medico_1::text, 'email',
+      jsonb_build_object('sub', v_medico_1::text, 'email', 'maria.quishpe@vitalia.ec', 'email_verified', true, 'phone_verified', false),
+      now(), now(), now()
+    ),
+    (
+      gen_random_uuid(), v_medico_2, v_medico_2::text, 'email',
+      jsonb_build_object('sub', v_medico_2::text, 'email', 'carlos.andrade@vitalia.ec', 'email_verified', true, 'phone_verified', false),
+      now(), now(), now()
     )
   ON CONFLICT DO NOTHING;
 
