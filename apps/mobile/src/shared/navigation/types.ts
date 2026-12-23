@@ -68,3 +68,10 @@ export type AppScreenProps<TRoute extends keyof RootStackParamList> = NativeStac
   RootStackParamList,
   TRoute
 >;
+
+declare global {
+  namespace ReactNavigation {
+    // eslint-disable-next-line @typescript-eslint/no-empty-object-type
+    interface RootParamList extends RootStackParamList {}
+  }
+}
