@@ -10,12 +10,12 @@ export function SinConexionScreen() {
 
   return (
     <PlaceholderScreen
-      screenCode="Pantalla 22"
+      screenCode="22 · Conexión"
       title="Sin conexión a internet"
-      description="Aviso transversal cuando el dispositivo pierde conectividad. VITALIA+ requiere conexión activa para continuar la Consulta."
+      description="VITALIA+ requiere conexión activa para usar Kinti, traducir en tiempo real y guardar Consultas en la nube."
       boundedContext="Aplicación (transversal)"
     >
-      <PrimaryButton label="Reintentar y volver" onPress={() => navigation.goBack()} />
+      <PrimaryButton label="Reintentar conexión" onPress={() => navigation.goBack()} />
     </PlaceholderScreen>
   );
 }

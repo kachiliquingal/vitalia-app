@@ -30,7 +30,7 @@ import { MainTabs } from './MainTabs';
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
 /**
- * Navegación raíz de VITALIA+ · 22 pantallas y 3 modales (Figma V3).
+ * Navegación raíz de VITALIA+ · 22 pantallas y 3 modales (Prototipo V3).
  * Orquesta las pantallas de los 5 Bounded Contexts sin acoplarlos entre sí.
  */
 export function RootNavigator() {
@@ -41,7 +41,7 @@ export function RootNavigator() {
       initialRouteName="Splash"
       screenOptions={{
         headerStyle: { backgroundColor: colors.background },
-        headerTintColor: colors.primary,
+        headerTintColor: colors.text,
         headerShadowVisible: false,
         contentStyle: { backgroundColor: colors.background },
       }}
@@ -52,17 +52,17 @@ export function RootNavigator() {
       <Stack.Screen
         name="RegistroMedico"
         component={RegistroMedicoScreen}
-        options={{ title: 'Registro del Médico' }}
+        options={{ title: 'Registro médico' }}
       />
       <Stack.Screen
         name="RegistroVoz"
         component={RegistroVozScreen}
-        options={{ title: 'Registro de voz' }}
+        options={{ title: 'Registra tu voz' }}
       />
       <Stack.Screen
         name="HuellaVocalLista"
         component={HuellaVocalListaScreen}
-        options={{ title: 'Huella Vocal lista' }}
+        options={{ title: 'Perfil de voz' }}
       />
 
       {/* Pestañas principales (06 Agenda · 11 Kinti · 21 Ajustes) */}
@@ -72,17 +72,17 @@ export function RootNavigator() {
       <Stack.Screen
         name="NuevoPacienteDatos"
         component={NuevoPacienteDatosScreen}
-        options={{ title: 'Nuevo Paciente' }}
+        options={{ title: 'Nuevo paciente' }}
       />
       <Stack.Screen
         name="NuevoPacienteConsentimiento"
         component={NuevoPacienteConsentimientoScreen}
-        options={{ title: 'Consentimiento de Audio' }}
+        options={{ title: 'Antecedentes' }}
       />
       <Stack.Screen
         name="ExpedientePaciente"
         component={ExpedientePacienteScreen}
-        options={{ title: 'Expediente (HC)' }}
+        options={{ title: 'Expediente' }}
       />
 
       {/* Signos Vitales (10, 15) */}
@@ -94,7 +94,7 @@ export function RootNavigator() {
       <Stack.Screen
         name="SignosVitalesManuales"
         component={SignosVitalesManualesScreen}
-        options={{ title: 'Signos vitales manuales' }}
+        options={{ title: 'Signos vitales' }}
       />
 
       {/* Asistencia Kinti (12–14, 16) */}
@@ -106,46 +106,46 @@ export function RootNavigator() {
       <Stack.Screen
         name="ConsultaInterprete"
         component={ConsultaInterpreteScreen}
-        options={{ title: 'Consulta · Intérprete' }}
+        options={{ title: 'Intérprete Kichwa' }}
       />
       <Stack.Screen
         name="TranscripcionRapida"
         component={TranscripcionRapidaScreen}
-        options={{ title: 'Transcripción rápida' }}
+        options={{ title: 'Transcripción' }}
       />
       <Stack.Screen
         name="DialogoCierre"
         component={DialogoCierreScreen}
-        options={{ title: 'Diálogo de Cierre' }}
+        options={{ title: 'Diálogo con Kinti' }}
       />
 
       {/* Atención Clínica (17–20) */}
       <Stack.Screen
         name="ResumenClinico"
         component={ResumenClinicoScreen}
-        options={{ title: 'Resumen Clínico' }}
+        options={{ title: 'Resumen final' }}
       />
       <Stack.Screen
         name="RecetaIndicaciones"
         component={RecetaIndicacionesScreen}
-        options={{ title: 'Receta e Indicaciones' }}
+        options={{ title: 'Receta e indicaciones' }}
       />
       <Stack.Screen
         name="EntregaHablada"
         component={EntregaHabladaScreen}
-        options={{ title: 'Entrega Hablada' }}
+        options={{ title: 'Receta al paciente' }}
       />
       <Stack.Screen
         name="ConsultaGuardada"
         component={ConsultaGuardadaScreen}
-        options={{ title: 'Consulta guardada' }}
+        options={{ title: 'Consulta registrada' }}
       />
 
       {/* Transversal (22) */}
       <Stack.Screen
         name="SinConexion"
         component={SinConexionScreen}
-        options={{ title: 'Sin conexión' }}
+        options={{ title: 'Sin conexión a internet' }}
       />
 
       {/* Modales (A, B, C) */}
@@ -153,17 +153,17 @@ export function RootNavigator() {
         <Stack.Screen
           name="PlanYBloqueoModal"
           component={PlanYBloqueoModal}
-          options={{ title: 'Planes y Cuota Diaria' }}
+          options={{ title: 'VITALIA+ PRO' }}
         />
         <Stack.Screen
           name="AgregarMedicamentoModal"
           component={AgregarMedicamentoModal}
-          options={{ title: 'Agregar Línea de Receta' }}
+          options={{ title: 'Agregar medicamento' }}
         />
         <Stack.Screen
           name="ConfirmarFinalizarModal"
           component={ConfirmarFinalizarModal}
-          options={{ title: 'Finalizar Consulta' }}
+          options={{ title: '¿Finalizar esta consulta?' }}
         />
       </Stack.Group>
     </Stack.Navigator>

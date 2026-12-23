@@ -11,16 +11,20 @@ export function DialogoCierreScreen() {
 
   return (
     <PlaceholderScreen
-      screenCode="Pantalla 16"
-      title="Diálogo de Cierre · Kinti ↔ Médico"
-      description="Conversación de cierre con Kinti para completar el Borrador de Resumen antes de la Validación Médica."
+      screenCode="16 · Diálogo"
+      title="Kinti te habla · Interrumpe para ajustar"
+      description="Sesión privada Kinti ↔ Médico para revisar el Borrador de Resumen y ajustar datos antes de la Validación Médica."
       boundedContext={CONTEXTO_ASISTENCIA_KINTI}
     >
       <PrimaryButton
-        label="Revisar Resumen Clínico (17)"
+        label="Finalizar conversación"
         onPress={() => navigation.navigate('ResumenClinico')}
       />
-      <PrimaryButton label="Volver" variant="neutral" onPress={() => navigation.goBack()} />
+      <PrimaryButton
+        label="Consultar Transcripción (14)"
+        variant="neutral"
+        onPress={() => navigation.navigate('TranscripcionRapida')}
+      />
     </PlaceholderScreen>
   );
 }

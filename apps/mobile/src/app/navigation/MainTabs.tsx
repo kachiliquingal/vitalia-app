@@ -10,7 +10,7 @@ import { useAppTheme } from '@shared/theme';
 const Tab = createBottomTabNavigator<MainTabParamList>();
 
 /**
- * Barra inferior principal (Figma V3): Agenda · Kinti · Ajustes.
+ * Barra inferior principal (Prototipo V3): Agenda · Kinti · Ajustes.
  */
 export function MainTabs() {
   const { colors } = useAppTheme();
@@ -20,7 +20,7 @@ export function MainTabs() {
       initialRouteName="Agenda"
       screenOptions={{
         headerStyle: { backgroundColor: colors.background },
-        headerTintColor: colors.primary,
+        headerTintColor: colors.text,
         headerShadowVisible: false,
         tabBarActiveTintColor: colors.selection,
         tabBarInactiveTintColor: colors.tabInactive,
@@ -32,7 +32,7 @@ export function MainTabs() {
         component={AgendaDiaScreen}
         options={{
           title: 'Agenda',
-          headerTitle: 'Agenda del día',
+          headerTitle: 'VITALIA+ · Agenda',
           tabBarIcon: ({ color, size }) => <Calendar color={color} size={size} />,
         }}
       />
@@ -41,7 +41,7 @@ export function MainTabs() {
         component={KintiReposoScreen}
         options={{
           title: 'Kinti',
-          headerTitle: 'Kinti',
+          headerTitle: 'VITALIA+ · Kinti',
           tabBarIcon: ({ color, size }) => <Mic color={color} size={size} />,
         }}
       />
@@ -50,7 +50,7 @@ export function MainTabs() {
         component={ConfiguracionScreen}
         options={{
           title: 'Ajustes',
-          headerTitle: 'Configuración y voz',
+          headerTitle: 'Configuración',
           tabBarIcon: ({ color, size }) => <Settings color={color} size={size} />,
         }}
       />

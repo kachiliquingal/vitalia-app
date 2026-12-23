@@ -5,18 +5,19 @@ import type { AppNavigationProp } from '@shared/navigation';
 import { PrimaryButton } from '@shared/ui/atoms/PrimaryButton';
 import { PlaceholderScreen } from '@shared/ui/templates/PlaceholderScreen';
 
-/** Modal B · Agregar Línea de Receta (integrará el componente de dictado en PF-32). */
+/** Modal B · Agregar medicamento (Línea de Receta + botón de dictado en PF-32). */
 export function AgregarMedicamentoModal() {
   const navigation = useNavigation<AppNavigationProp>();
 
   return (
     <PlaceholderScreen
       screenCode="Modal B"
-      title="Agregar Línea de Receta"
-      description="Formulario de medicamento, concentración, vía, frecuencia y duración con dictado por voz (se integra en PF-32 y PF-38)."
+      title="Agregar medicamento"
+      description="Medicamento, concentración, vía, frecuencia, duración e indicación breve con botón de dictado por voz (se integra en PF-32)."
       boundedContext={CONTEXTO_ATENCION_CLINICA}
     >
-      <PrimaryButton label="Guardar y volver" onPress={() => navigation.goBack()} />
+      <PrimaryButton label="Añadir a la receta" onPress={() => navigation.goBack()} />
+      <PrimaryButton label="Cancelar" variant="neutral" onPress={() => navigation.goBack()} />
     </PlaceholderScreen>
   );
 }

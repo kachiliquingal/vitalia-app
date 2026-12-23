@@ -5,29 +5,29 @@ import type { AppNavigationProp } from '@shared/navigation';
 import { PrimaryButton } from '@shared/ui/atoms/PrimaryButton';
 import { PlaceholderScreen } from '@shared/ui/templates/PlaceholderScreen';
 
-/** Pantalla 12 · Consulta en Modo mismo idioma (escucha silenciosa). */
+/** Pantalla 12 · Consulta · Mismo idioma (escucha silenciosa en español). */
 export function ConsultaMismoIdiomaScreen() {
   const navigation = useNavigation<AppNavigationProp>();
 
   return (
     <PlaceholderScreen
-      screenCode="Pantalla 12"
-      title="Consulta · Mismo idioma"
-      description="Sesión de Escucha en modo mismo_idioma con Turnos en español, estado «Kinti está procesando» y Lecturas de Signos."
+      screenCode="12 · Consulta"
+      title="Tú conecta, Kinti documenta"
+      description="Modo de Consulta mismo_idioma: tarjeta superior de Lecturas de Signos, estado «Español · Escuchando» / «Kinti está procesando», pausa y finalizar."
       boundedContext={CONTEXTO_ASISTENCIA_KINTI}
     >
       <PrimaryButton
-        label="Ver Transcripción rápida (14)"
+        label="Ver Transcripción en vivo (14)"
         onPress={() => navigation.navigate('TranscripcionRapida')}
       />
       <PrimaryButton
-        label="Registrar Lecturas manuales (15)"
+        label="Ingresar Signos vitales manuales (15)"
         variant="neutral"
         onPress={() => navigation.navigate('SignosVitalesManuales')}
       />
       <PrimaryButton
-        label="Finalizar Sesión de Escucha (Modal C)"
-        variant="neutral"
+        label="Detener y finalizar consulta (Modal C)"
+        variant="danger"
         onPress={() => navigation.navigate('ConfirmarFinalizarModal')}
       />
     </PlaceholderScreen>

@@ -5,25 +5,25 @@ import type { AppNavigationProp } from '@shared/navigation';
 import { PrimaryButton } from '@shared/ui/atoms/PrimaryButton';
 import { PlaceholderScreen } from '@shared/ui/templates/PlaceholderScreen';
 
-/** Pantalla 21 · Configuración y voz (pestaña Ajustes). */
+/** Pantalla 21 · Configuración (pestaña Ajustes). */
 export function ConfiguracionScreen() {
   const navigation = useNavigation<AppNavigationProp>();
 
   return (
     <PlaceholderScreen
-      screenCode="Pantalla 21"
-      title="Configuración y voz"
-      description="Perfil del Médico, Pausa de Silencio (2, 3 o 5 s), Huella Vocal (P1), Plan activo y estado de conexión."
+      screenCode="21 · Ajustes"
+      title="Configuración"
+      description="Perfil del Médico, Huella Vocal, Pausa de Silencio (2 s, 3 s o 5 s), sensores médicos, apariencia y Plan Esencial / PRO."
       boundedContext={CONTEXTO_CUENTA_PLAN}
     >
       <PrimaryButton
-        label="Ver Planes y Cuota Diaria (Modal A)"
+        label="Mejorar a VITALIA+ PRO (Modal A)"
         onPress={() => navigation.navigate('PlanYBloqueoModal', { motivo: 'planes' })}
       />
       <PrimaryButton
-        label="Simular Bloqueo por Cuota (Modal A)"
+        label="Recalibrar Huella Vocal (04)"
         variant="neutral"
-        onPress={() => navigation.navigate('PlanYBloqueoModal', { motivo: 'bloqueo' })}
+        onPress={() => navigation.navigate('RegistroVoz')}
       />
       <PrimaryButton
         label="Sensores médicos (10)"
@@ -31,18 +31,18 @@ export function ConfiguracionScreen() {
         onPress={() => navigation.navigate('SensoresMedicos')}
       />
       <PrimaryButton
-        label="Configurar voz (04)"
+        label="Simular Bloqueo por Cuota (Modal A)"
         variant="neutral"
-        onPress={() => navigation.navigate('RegistroVoz')}
+        onPress={() => navigation.navigate('PlanYBloqueoModal', { motivo: 'bloqueo' })}
       />
       <PrimaryButton
-        label="Ver pantalla Sin conexión (22)"
+        label="Ver aviso Sin conexión (22)"
         variant="neutral"
         onPress={() => navigation.navigate('SinConexion')}
       />
       <PrimaryButton
-        label="Cerrar sesión (02)"
-        variant="neutral"
+        label="Cerrar sesión"
+        variant="danger"
         onPress={() => navigation.reset({ index: 0, routes: [{ name: 'Login' }] })}
       />
     </PlaceholderScreen>

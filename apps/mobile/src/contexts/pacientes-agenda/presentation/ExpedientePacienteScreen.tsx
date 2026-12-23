@@ -5,35 +5,30 @@ import type { AppNavigationProp } from '@shared/navigation';
 import { PrimaryButton } from '@shared/ui/atoms/PrimaryButton';
 import { PlaceholderScreen } from '@shared/ui/templates/PlaceholderScreen';
 
-/** Pantalla 09 · Expediente (HC) del Paciente. */
+/** Pantalla 09 · Expediente del Paciente (HC). */
 export function ExpedientePacienteScreen() {
   const navigation = useNavigation<AppNavigationProp>();
 
   return (
     <PlaceholderScreen
-      screenCode="Pantalla 09"
-      title="Expediente del Paciente (HC)"
-      description="Historial clínico, alergias registradas, estado de Consentimiento de Audio y acceso directo a Consultas."
+      screenCode="09 · Expediente"
+      title="Expediente (HC)"
+      description="Datos del Paciente, idioma, alergias y antecedentes, historial de Consultas previas e inicio de Consulta con Kinti."
       boundedContext={CONTEXTO_PACIENTES_AGENDA}
     >
       <PrimaryButton
-        label="Iniciar Consulta · Mismo idioma (12)"
-        onPress={() => navigation.navigate('ConsultaMismoIdioma')}
+        label="Iniciar consulta con Kinti"
+        onPress={() => navigation.navigate('Main', { screen: 'Kinti' })}
       />
       <PrimaryButton
-        label="Iniciar Consulta · Intérprete Kichwa (13)"
-        variant="neutral"
-        onPress={() => navigation.navigate('ConsultaInterprete')}
-      />
-      <PrimaryButton
-        label="Revisar Sensores médicos (10)"
-        variant="neutral"
-        onPress={() => navigation.navigate('SensoresMedicos')}
-      />
-      <PrimaryButton
-        label="Ver último Resumen Clínico (17)"
+        label="Abrir Resumen Clínico previo (17)"
         variant="neutral"
         onPress={() => navigation.navigate('ResumenClinico')}
+      />
+      <PrimaryButton
+        label="Sensores médicos (10)"
+        variant="neutral"
+        onPress={() => navigation.navigate('SensoresMedicos')}
       />
     </PlaceholderScreen>
   );

@@ -5,23 +5,23 @@ import type { AppNavigationProp } from '@shared/navigation';
 import { PrimaryButton } from '@shared/ui/atoms/PrimaryButton';
 import { PlaceholderScreen } from '@shared/ui/templates/PlaceholderScreen';
 
-/** Pantalla 03 · Registro del Médico (perfil profesional y Pausa de Silencio). */
+/** Pantalla 03 · Registro médico (1 de 3 · Perfil profesional). */
 export function RegistroMedicoScreen() {
   const navigation = useNavigation<AppNavigationProp>();
 
   return (
     <PlaceholderScreen
-      screenCode="Pantalla 03"
-      title="Registro del Médico"
-      description="Datos profesionales del Médico (cédula, registro MSP, especialidad, centro de salud) y Pausa de Silencio (2, 3 o 5 s)."
+      screenCode="03 · Paso 1 de 3"
+      title="Perfil profesional"
+      description="Nombres, cédula ecuatoriana, registro MSP, especialidad, centro de salud y correo profesional del Médico."
       boundedContext={CONTEXTO_CUENTA_PLAN}
     >
       <PrimaryButton
-        label="Continuar a Registro de voz (04)"
+        label="Continuar a huella de voz"
         onPress={() => navigation.navigate('RegistroVoz')}
       />
       <PrimaryButton
-        label="Ir directo a la Agenda (06)"
+        label="Ir a mi agenda clínica"
         variant="neutral"
         onPress={() => navigation.replace('Main', { screen: 'Agenda' })}
       />

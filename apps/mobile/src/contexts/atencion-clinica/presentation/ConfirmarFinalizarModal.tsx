@@ -5,29 +5,25 @@ import type { AppNavigationProp } from '@shared/navigation';
 import { PrimaryButton } from '@shared/ui/atoms/PrimaryButton';
 import { PlaceholderScreen } from '@shared/ui/templates/PlaceholderScreen';
 
-/** Modal C · Confirmar finalizar Sesión de Escucha y pasar al Diálogo de Cierre. */
+/** Modal C · ¿Finalizar esta consulta? (pasa al Diálogo de Cierre con Kinti). */
 export function ConfirmarFinalizarModal() {
   const navigation = useNavigation<AppNavigationProp>();
 
   return (
     <PlaceholderScreen
       screenCode="Modal C"
-      title="Confirmar finalizar Consulta"
-      description="Confirma el cierre de la Sesión de Escucha para pasar al Diálogo de Cierre con Kinti y generar el Borrador de Resumen."
+      title="¿Finalizar esta consulta?"
+      description="Kinti cerrará la escucha con el Paciente y pasará al diálogo privado contigo."
       boundedContext={CONTEXTO_ATENCION_CLINICA}
     >
       <PrimaryButton
-        label="Finalizar e ir a Diálogo de Cierre (16)"
+        label="Sí, finalizar"
         onPress={() => {
           navigation.goBack();
           navigation.navigate('DialogoCierre');
         }}
       />
-      <PrimaryButton
-        label="Seguir escuchando"
-        variant="neutral"
-        onPress={() => navigation.goBack()}
-      />
+      <PrimaryButton label="No" variant="neutral" onPress={() => navigation.goBack()} />
     </PlaceholderScreen>
   );
 }

@@ -11,27 +11,22 @@ export function KintiReposoScreen() {
 
   return (
     <PlaceholderScreen
-      screenCode="Pantalla 11"
-      title="Kinti en reposo"
-      description="Inicio de Sesión de Escucha, selector de Modo de Consulta y contador único de Cuota Diaria."
+      screenCode="11 · Kinti"
+      title="Despierta a Kinti"
+      description="Paciente seleccionado, contador único de Cuota Diaria, botón central para iniciar Sesión de Escucha y selector de Modo de Consulta."
       boundedContext={CONTEXTO_ASISTENCIA_KINTI}
     >
       <PrimaryButton
-        label="Iniciar Consulta · Mismo idioma (12)"
+        label="Despertar · Mismo idioma (12)"
         onPress={() => navigation.navigate('ConsultaMismoIdioma')}
       />
       <PrimaryButton
-        label="Iniciar Consulta · Intérprete Kichwa (13)"
+        label="Despertar · Intérprete Kichwa ↔ Esp (13)"
         variant="neutral"
         onPress={() => navigation.navigate('ConsultaInterprete')}
       />
       <PrimaryButton
-        label="Ver Transcripción rápida por Turnos (14)"
-        variant="neutral"
-        onPress={() => navigation.navigate('TranscripcionRapida')}
-      />
-      <PrimaryButton
-        label="Ver Cuota Diaria / Bloqueo (Modal A)"
+        label="Cuota Diaria / Bloqueo (Modal A)"
         variant="neutral"
         onPress={() => navigation.navigate('PlanYBloqueoModal', { motivo: 'bloqueo' })}
       />

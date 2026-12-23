@@ -5,23 +5,23 @@ import type { AppNavigationProp } from '@shared/navigation';
 import { PrimaryButton } from '@shared/ui/atoms/PrimaryButton';
 import { PlaceholderScreen } from '@shared/ui/templates/PlaceholderScreen';
 
-/** Pantalla 02 · Iniciar sesión del Médico. */
+/** Pantalla 02 · Acceso profesional (Iniciar sesión del Médico). */
 export function LoginScreen() {
   const navigation = useNavigation<AppNavigationProp>();
 
   return (
     <PlaceholderScreen
-      screenCode="Pantalla 02"
-      title="Iniciar sesión"
-      description="Acceso del Médico con correo y contraseña. Flujo real de perfil y Pausa de Silencio se implementa en PF-33."
+      screenCode="02 · Acceso"
+      title="Acceso profesional"
+      description="Ingresa con tu cuenta médica. El formulario y validación de acceso se implementan en PF-33."
       boundedContext={CONTEXTO_CUENTA_PLAN}
     >
       <PrimaryButton
-        label="Entrar a la Agenda del día (06)"
+        label="Iniciar sesión"
         onPress={() => navigation.replace('Main', { screen: 'Agenda' })}
       />
       <PrimaryButton
-        label="Primer ingreso: Registro del Médico (03)"
+        label="Registrar nueva cuenta médica"
         variant="neutral"
         onPress={() => navigation.navigate('RegistroMedico')}
       />

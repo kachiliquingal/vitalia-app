@@ -5,30 +5,26 @@ import type { AppNavigationProp } from '@shared/navigation';
 import { PrimaryButton } from '@shared/ui/atoms/PrimaryButton';
 import { PlaceholderScreen } from '@shared/ui/templates/PlaceholderScreen';
 
-/** Pantalla 14 · Transcripción rápida por Turnos y Lecturas de Signos. */
+/** Pantalla 14 · Transcripción rápida en vivo (Turnos y marca de Alerta de Signos). */
 export function TranscripcionRapidaScreen() {
   const navigation = useNavigation<AppNavigationProp>();
 
   return (
     <PlaceholderScreen
-      screenCode="Pantalla 14"
-      title="Transcripción rápida"
-      description="Turnos por hablante, cambio manual de Turno, indicador «Kinti está procesando» y Lecturas/Alertas de Signos."
+      screenCode="14 · En vivo"
+      title="Transcripción"
+      description="Turnos por hablante (Médico / Paciente), idioma Kichwa ↔ Español, cambio manual de Turno y marca de sensor (ej. fiebre 38,4 °C)."
       boundedContext={CONTEXTO_ASISTENCIA_KINTI}
     >
       <PrimaryButton
-        label="Pasar a Diálogo de Cierre (16)"
-        onPress={() => navigation.navigate('DialogoCierre')}
-      />
-      <PrimaryButton
-        label="Registrar Lecturas manuales (15)"
-        variant="neutral"
-        onPress={() => navigation.navigate('SignosVitalesManuales')}
-      />
-      <PrimaryButton
-        label="Confirmar finalizar Consulta (Modal C)"
-        variant="neutral"
+        label="Detener y finalizar consulta (Modal C)"
+        variant="danger"
         onPress={() => navigation.navigate('ConfirmarFinalizarModal')}
+      />
+      <PrimaryButton
+        label="Volver a Consulta en vivo"
+        variant="neutral"
+        onPress={() => navigation.goBack()}
       />
     </PlaceholderScreen>
   );

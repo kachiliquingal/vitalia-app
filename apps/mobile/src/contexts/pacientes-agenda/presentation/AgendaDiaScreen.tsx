@@ -11,17 +11,17 @@ export function AgendaDiaScreen() {
 
   return (
     <PlaceholderScreen
-      screenCode="Pantalla 06"
-      title="Agenda del día"
-      description="Consultas programadas del día, buscador de Paciente y contador único de Cuota Diaria."
+      screenCode="06 · Agenda"
+      title="Consultas de hoy"
+      description="Cabecera del Médico, estado de sensores, buscador por nombre o cédula, Consultas del día y contador único de Cuota Diaria."
       boundedContext={CONTEXTO_PACIENTES_AGENDA}
     >
       <PrimaryButton
-        label="Registrar nuevo Paciente (07)"
+        label="Nuevo Paciente (07)"
         onPress={() => navigation.navigate('NuevoPacienteDatos')}
       />
       <PrimaryButton
-        label="Abrir Expediente (HC) de Paciente (09)"
+        label="Abrir Expediente del Paciente (09)"
         variant="neutral"
         onPress={() => navigation.navigate('ExpedientePaciente')}
       />
@@ -31,7 +31,7 @@ export function AgendaDiaScreen() {
         onPress={() => navigation.navigate('SensoresMedicos')}
       />
       <PrimaryButton
-        label="Ver Cuota Diaria / Planes (Modal A)"
+        label="Cuota Diaria / VITALIA+ PRO (Modal A)"
         variant="neutral"
         onPress={() => navigation.navigate('PlanYBloqueoModal', { motivo: 'planes' })}
       />

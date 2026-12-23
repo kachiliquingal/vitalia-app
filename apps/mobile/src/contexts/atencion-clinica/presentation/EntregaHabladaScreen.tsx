@@ -5,19 +5,19 @@ import type { AppNavigationProp } from '@shared/navigation';
 import { PrimaryButton } from '@shared/ui/atoms/PrimaryButton';
 import { PlaceholderScreen } from '@shared/ui/templates/PlaceholderScreen';
 
-/** Pantalla 19 · Entrega Hablada de indicaciones al Paciente en su Idioma de Entrega. */
+/** Pantalla 19 · Receta al paciente (Entrega Hablada en el idioma del Paciente). */
 export function EntregaHabladaScreen() {
   const navigation = useNavigation<AppNavigationProp>();
 
   return (
     <PlaceholderScreen
-      screenCode="Pantalla 19"
-      title="Entrega Hablada al Paciente"
-      description="Selector de Idioma de Entrega y reproducción por voz de las Indicaciones para el Paciente (se guarda solo texto)."
+      screenCode="19 · Entrega"
+      title="Receta al paciente"
+      description="Entrega Hablada de las Indicaciones por Kinti en Kichwa, Español o Inglés PRO con controles de repetir y pausar (se guarda solo texto)."
       boundedContext={CONTEXTO_ATENCION_CLINICA}
     >
       <PrimaryButton
-        label="Guardar Consulta (20)"
+        label="Finalizar y guardar"
         onPress={() => navigation.navigate('ConsultaGuardada')}
       />
       <PrimaryButton label="Volver" variant="neutral" onPress={() => navigation.goBack()} />

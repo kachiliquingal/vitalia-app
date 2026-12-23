@@ -5,22 +5,23 @@ import type { AppNavigationProp } from '@shared/navigation';
 import { PrimaryButton } from '@shared/ui/atoms/PrimaryButton';
 import { PlaceholderScreen } from '@shared/ui/templates/PlaceholderScreen';
 
-/** Pantalla 15 · Registro manual de Lecturas de Signos. */
+/** Pantalla 15 · Signos vitales (registro manual con nota clínica opcional). */
 export function SignosVitalesManualesScreen() {
   const navigation = useNavigation<AppNavigationProp>();
 
   return (
     <PlaceholderScreen
-      screenCode="Pantalla 15"
-      title="Signos vitales manuales"
-      description="Registro manual de Lectura de Signos con Origen manual y detección de Alertas de Signos."
+      screenCode="15 · Manual"
+      title="Signos vitales"
+      description="Temperatura, SpO₂, presión sistólica/diastólica, frecuencia cardíaca, peso, nota clínica opcional y Alerta de Signos (ej. fiebre 38,4 °C)."
       boundedContext={CONTEXTO_SIGNOS_VITALES}
     >
+      <PrimaryButton label="Guardar signos" onPress={() => navigation.goBack()} />
       <PrimaryButton
-        label="Ir a Resumen Clínico (17)"
+        label="Ir a Resumen final (17)"
+        variant="neutral"
         onPress={() => navigation.navigate('ResumenClinico')}
       />
-      <PrimaryButton label="Volver" variant="neutral" onPress={() => navigation.goBack()} />
     </PlaceholderScreen>
   );
 }

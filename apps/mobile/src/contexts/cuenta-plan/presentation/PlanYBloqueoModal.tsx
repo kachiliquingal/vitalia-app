@@ -16,15 +16,15 @@ export function PlanYBloqueoModal() {
   return (
     <PlaceholderScreen
       screenCode="Modal A"
-      title={esBloqueo ? 'Cuota Diaria agotada' : 'Planes VITALIA+'}
+      title={esBloqueo ? 'Cuota Diaria agotada' : 'VITALIA+ PRO'}
       description={
         esBloqueo
-          ? 'Alcanzaste tus consultas de hoy; se reinicia a las 00:00. Opciones: Ilimitado ($3,99) y PRO ($4,99). Sin exportación PDF.'
-          : 'Plan Esencial (10 consultas/día + 1 Consulta Extra), Ilimitado ($3,99) y PRO ($4,99). Sin exportación PDF.'
+          ? 'Alcanzaste tus consultas de hoy; se reinicia a las 00:00. Opciones: Consultas Ilimitadas ($3,99 / mes) y Plan PRO ($4,99 / mes). Sin exportación PDF.'
+          : 'Kichwa ↔ Español gratuito por accesibilidad. Consultas Ilimitadas ($3,99 / mes) y Plan PRO ($4,99 / mes). Sin exportación PDF.'
       }
       boundedContext={CONTEXTO_CUENTA_PLAN}
     >
-      <PrimaryButton label="Cerrar modal" onPress={() => navigation.goBack()} />
+      <PrimaryButton label="Seguir con Plan Esencial" onPress={() => navigation.goBack()} />
     </PlaceholderScreen>
   );
 }
