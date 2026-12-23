@@ -1,0 +1,107 @@
+table_name,column_name,data_type,is_nullable,column_default
+antecedentes,id,uuid,NO,gen_random_uuid()
+antecedentes,paciente_id,uuid,NO,null
+antecedentes,medico_id,uuid,NO,null
+antecedentes,tipo,USER-DEFINED,NO,null
+antecedentes,descripcion,text,NO,null
+antecedentes,severidad,USER-DEFINED,YES,null
+antecedentes,activo,boolean,NO,true
+antecedentes,creado_en,timestamp with time zone,NO,now()
+consultas,id,uuid,NO,gen_random_uuid()
+consultas,medico_id,uuid,NO,null
+consultas,paciente_id,uuid,NO,null
+consultas,estado,USER-DEFINED,NO,'programada'::consulta_estado
+consultas,modo,USER-DEFINED,NO,'mismo_idioma'::modo_consulta
+consultas,programada_para,timestamp with time zone,YES,null
+consultas,iniciada_en,timestamp with time zone,YES,null
+consultas,guardada_en,timestamp with time zone,YES,null
+consultas,nota_clinica,text,YES,null
+consultas,creado_en,timestamp with time zone,NO,now()
+cuotas_diarias,medico_id,uuid,NO,null
+cuotas_diarias,fecha,date,NO,((now() AT TIME ZONE 'America/Guayaquil'::text))::date
+cuotas_diarias,consultas_completadas,smallint,NO,0
+cuotas_diarias,premio_otorgado,boolean,NO,false
+huellas_vocales,id,uuid,NO,gen_random_uuid()
+huellas_vocales,medico_id,uuid,NO,null
+huellas_vocales,embedding,bytea,YES,null
+huellas_vocales,modelo_version,text,NO,'ecapa-tdnn'::text
+huellas_vocales,frases_completadas,smallint,NO,0
+huellas_vocales,activa,boolean,NO,false
+huellas_vocales,creado_en,timestamp with time zone,NO,now()
+huellas_vocales,actualizado_en,timestamp with time zone,NO,now()
+medicos,id,uuid,NO,null
+medicos,nombres,text,NO,null
+medicos,cedula,text,NO,null
+medicos,registro_msp,text,NO,null
+medicos,especialidad,text,NO,null
+medicos,centro_salud,text,NO,null
+medicos,plan,USER-DEFINED,NO,'esencial'::plan_tipo
+medicos,plan_vence_en,timestamp with time zone,YES,null
+medicos,pausa_silencio_seg,smallint,NO,3
+medicos,onboarding_completo,boolean,NO,false
+medicos,creado_en,timestamp with time zone,NO,now()
+pacientes,id,uuid,NO,gen_random_uuid()
+pacientes,medico_id,uuid,NO,null
+pacientes,numero_hc,text,NO,"('HC-'::text || lpad((nextval('seq_numero_hc'::regclass))::text, 4, '0'::text))"
+pacientes,nombres,text,NO,null
+pacientes,cedula,text,NO,null
+pacientes,fecha_nacimiento,date,NO,null
+pacientes,sexo,USER-DEFINED,NO,null
+pacientes,idioma,USER-DEFINED,NO,'espanol'::idioma_tipo
+pacientes,telefono_emergencia,text,YES,null
+pacientes,grupo_sanguineo,text,YES,null
+pacientes,peso_kg,numeric,YES,null
+pacientes,talla_m,numeric,YES,null
+pacientes,consentimiento_audio,boolean,NO,null
+pacientes,consentimiento_audio_en,timestamp with time zone,YES,null
+pacientes,creado_en,timestamp with time zone,NO,now()
+receta_items,id,uuid,NO,gen_random_uuid()
+receta_items,consulta_id,uuid,NO,null
+receta_items,medico_id,uuid,NO,null
+receta_items,medicamento,text,NO,null
+receta_items,concentracion,text,YES,null
+receta_items,via,text,YES,null
+receta_items,frecuencia,text,NO,null
+receta_items,duracion,text,NO,null
+receta_items,indicacion,text,YES,null
+receta_items,alerta_alergia,boolean,NO,false
+receta_items,alerta_aceptada_por_medico,boolean,NO,false
+receta_items,creado_en,timestamp with time zone,NO,now()
+resumenes_clinicos,consulta_id,uuid,NO,null
+resumenes_clinicos,medico_id,uuid,NO,null
+resumenes_clinicos,borrador,jsonb,YES,null
+resumenes_clinicos,motivo_sintomas,text,YES,null
+resumenes_clinicos,diagnostico,text,YES,null
+resumenes_clinicos,diagnostico_cie10,text,YES,null
+resumenes_clinicos,diagnostico_origen,USER-DEFINED,YES,null
+resumenes_clinicos,indicaciones,text,YES,null
+resumenes_clinicos,idioma_entrega,USER-DEFINED,NO,'espanol'::idioma_tipo
+resumenes_clinicos,entrega_texto,text,YES,null
+resumenes_clinicos,resumen_confirmado_en,timestamp with time zone,YES,null
+resumenes_clinicos,alergias_confirmadas_en,timestamp with time zone,YES,null
+resumenes_clinicos,creado_en,timestamp with time zone,NO,now()
+resumenes_clinicos,actualizado_en,timestamp with time zone,NO,now()
+signos_vitales,id,uuid,NO,gen_random_uuid()
+signos_vitales,consulta_id,uuid,NO,null
+signos_vitales,medico_id,uuid,NO,null
+signos_vitales,medida_en,timestamp with time zone,NO,now()
+signos_vitales,temperatura_c,numeric,YES,null
+signos_vitales,spo2_pct,smallint,YES,null
+signos_vitales,sistolica_mmhg,smallint,YES,null
+signos_vitales,diastolica_mmhg,smallint,YES,null
+signos_vitales,frecuencia_cardiaca_lpm,smallint,YES,null
+signos_vitales,peso_kg,numeric,YES,null
+signos_vitales,origen,USER-DEFINED,NO,'simulado'::origen_lectura
+signos_vitales,alertas,ARRAY,NO,'{}'::text[]
+signos_vitales,validada_en,timestamp with time zone,YES,null
+turnos,id,uuid,NO,gen_random_uuid()
+turnos,consulta_id,uuid,NO,null
+turnos,medico_id,uuid,NO,null
+turnos,orden,integer,NO,null
+turnos,tipo,USER-DEFINED,NO,null
+turnos,hablante,USER-DEFINED,NO,null
+turnos,idioma,USER-DEFINED,NO,null
+turnos,texto_original,text,NO,null
+turnos,texto_traducido,text,YES,null
+turnos,marca_sensor,text,YES,null
+turnos,creado_en,timestamp with time zone,NO,now()

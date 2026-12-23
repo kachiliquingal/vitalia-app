@@ -1,0 +1,270 @@
+// ============================================================
+// VITALIA+ | Diagrama Entidad-Relación (10 tablas - 5 Contextos)
+// Pegar directamente en https://dbdiagram.io/d
+// ============================================================
+
+Enum plan_tipo {
+  esencial
+  ilimitado
+  pro
+}
+
+Enum idioma_tipo {
+  espanol
+  kichwa
+  ingles
+}
+
+Enum sexo_tipo {
+  femenino
+  masculino
+  otro
+}
+
+Enum tipo_antecedente {
+  alergia
+  enfermedad_cronica
+  medicacion_habitual
+  quirurgico
+  otro
+}
+
+Enum severidad_tipo {
+  leve
+  moderada
+  grave
+}
+
+Enum consulta_estado {
+  programada
+  en_curso
+  en_dialogo
+  validada
+  guardada
+  cancelada
+}
+
+Enum modo_consulta {
+  mismo_idioma
+  interprete
+}
+
+Enum origen_lectura {
+  simulado
+  sensor
+  manual
+}
+
+Enum turno_tipo {
+  transcripcion
+  dialogo
+}
+
+Enum hablante_tipo {
+  medico
+  paciente
+  kinti
+}
+
+Enum origen_diagnostico {
+  voz
+  manual
+}
+
+// --- SUPABASE AUTH ---
+Table auth.users [headercolor: #64748B] {
+  id uuid [pk]
+  email text [not null, unique]
+}
+
+// --- 1. CUENTA Y PLAN ---
+Table medicos [headercolor: #D97706] {
+  id uuid [pk, note: '1:1 con auth.users']
+  nombres text [not null]
+  cedula text [not null, unique]
+  registro_msp text [not null, unique]
+  especialidad text [not null]
+  centro_salud text [not null]
+  plan plan_tipo [not null, default: 'esencial']
+  plan_vence_en timestamptz
+  pausa_silencio_seg smallint [not null, default: 3, note: 'CHECK IN (2, 3, 5)']
+  onboarding_completo boolean [not null, default: false]
+  creado_en timestamptz [not null, default: `now()`]
+}
+
+Table cuotas_diarias [headercolor: #D97706] {
+  medico_id uuid [not null]
+  fecha date [not null, note: 'Hora America/Guayaquil']
+  consultas_completadas smallint [not null, default: 0]
+  premio_otorgado boolean [not null, default: false]
+
+  indexes {
+    (medico_id, fecha) [pk]
+  }
+}
+
+// --- 2. PACIENTES Y AGENDA ---
+Table pacientes [headercolor: #0F766E] {
+  id uuid [pk]
+  medico_id uuid [not null]
+  numero_hc text [not null, unique, note: 'Ej. HC-0001']
+  nombres text [not null]
+  cedula text [not null]
+  fecha_nacimiento date [not null]
+  sexo sexo_tipo [not null]
+  idioma idioma_tipo [not null, default: 'espanol']
+  telefono_emergencia text
+  grupo_sanguineo text
+  peso_kg numeric(5,2)
+  talla_m numeric(3,2)
+  consentimiento_audio boolean [not null, note: 'Obligatorio para iniciar consulta']
+  consentimiento_audio_en timestamptz
+  creado_en timestamptz [not null, default: `now()`]
+
+  indexes {
+    (medico_id, cedula) [unique]
+  }
+}
+
+Table antecedentes [headercolor: #0F766E] {
+  id uuid [pk]
+  paciente_id uuid [not null]
+  medico_id uuid [not null, note: 'FK -> medicos.id (para RLS)']
+  tipo tipo_antecedente [not null]
+  descripcion text [not null]
+  severidad severidad_tipo
+  activo boolean [not null, default: true]
+  creado_en timestamptz [not null, default: `now()`]
+}
+
+// --- 3. ATENCIÓN CLÍNICA ---
+Table consultas [headercolor: #1E40AF] {
+  id uuid [pk]
+  medico_id uuid [not null]
+  paciente_id uuid [not null]
+  estado consulta_estado [not null, default: 'programada', note: 'Índice único parcial: solo 1 activa por médico']
+  modo modo_consulta [not null, default: 'mismo_idioma']
+  programada_para timestamptz
+  iniciada_en timestamptz
+  guardada_en timestamptz
+  nota_clinica text
+  creado_en timestamptz [not null, default: `now()`]
+}
+
+Table resumenes_clinicos [headercolor: #1E40AF] {
+  consulta_id uuid [pk, note: '1:1 con consultas']
+  medico_id uuid [not null, note: 'FK -> medicos.id (para RLS)']
+  borrador jsonb [note: 'Salida original de IA (solo lectura)']
+  motivo_sintomas text
+  diagnostico text
+  diagnostico_cie10 text
+  diagnostico_origen origen_diagnostico
+  indicaciones text
+  idioma_entrega idioma_tipo [not null, default: 'espanol']
+  entrega_texto text [note: 'Texto que Kinti lee al paciente (sin audio guardado)']
+  resumen_confirmado_en timestamptz [note: 'Paso 1 de Validación Médica']
+  alergias_confirmadas_en timestamptz [note: 'Paso 2 de Validación Médica']
+  creado_en timestamptz [not null, default: `now()`]
+  actualizado_en timestamptz [not null, default: `now()`]
+}
+
+Table receta_items [headercolor: #1E40AF] {
+  id uuid [pk]
+  consulta_id uuid [not null]
+  medico_id uuid [not null, note: 'FK -> medicos.id (para RLS)']
+  medicamento text [not null]
+  concentracion text
+  via text
+  frecuencia text [not null]
+  duracion text [not null]
+  indicacion text
+  alerta_alergia boolean [not null, default: false]
+  alerta_aceptada_por_medico boolean [not null, default: false]
+  creado_en timestamptz [not null, default: `now()`]
+}
+
+// --- 4. SIGNOS VITALES (IoT) ---
+Table signos_vitales [headercolor: #DC2626] {
+  id uuid [pk]
+  consulta_id uuid [not null]
+  medico_id uuid [not null, note: 'FK -> medicos.id (para RLS)']
+  medida_en timestamptz [not null, default: `now()`]
+  temperatura_c numeric(4,1)
+  spo2_pct smallint
+  sistolica_mmhg smallint
+  diastolica_mmhg smallint
+  frecuencia_cardiaca_lpm smallint
+  peso_kg numeric(5,2)
+  origen origen_lectura [not null, default: 'simulado']
+  alertas "text[]" [not null]
+  validada_en timestamptz [note: 'Supervisión y validación del médico']
+}
+
+// --- 5. ASISTENCIA KINTI ---
+Table huellas_vocales [headercolor: #7E22CE] {
+  id uuid [pk]
+  medico_id uuid [not null, unique, note: '1:1 con medicos (P1)']
+  embedding bytea [note: 'Vector biométrico, nunca audio']
+  modelo_version text [not null, default: 'ecapa-tdnn']
+  frases_completadas smallint [not null, default: 0]
+  activa boolean [not null, default: false]
+  creado_en timestamptz [not null, default: `now()`]
+  actualizado_en timestamptz [not null, default: `now()`]
+}
+
+Table turnos [headercolor: #7E22CE] {
+  id uuid [pk]
+  consulta_id uuid [not null]
+  medico_id uuid [not null, note: 'FK -> medicos.id (para RLS)']
+  orden integer [not null]
+  tipo turno_tipo [not null]
+  hablante hablante_tipo [not null]
+  idioma idioma_tipo [not null]
+  texto_original text [not null]
+  texto_traducido text
+  marca_sensor text
+  creado_en timestamptz [not null, default: `now()`]
+
+  indexes {
+    (consulta_id, orden) [unique]
+  }
+}
+
+// --- AGRUPACIONES POR BOUNDED CONTEXT ---
+TableGroup cuenta_y_plan [color: #D97706] {
+  medicos
+  cuotas_diarias
+}
+
+TableGroup pacientes_y_agenda [color: #0F766E] {
+  pacientes
+  antecedentes
+}
+
+TableGroup atencion_clinica [color: #1E40AF] {
+  consultas
+  resumenes_clinicos
+  receta_items
+}
+
+TableGroup signos_vitales_iot [color: #DC2626] {
+  signos_vitales
+}
+
+TableGroup asistencia_kinti [color: #7E22CE] {
+  huellas_vocales
+  turnos
+}
+
+// --- RELACIONES PRINCIPALES ---
+Ref: medicos.id - auth.users.id
+Ref: cuotas_diarias.medico_id > medicos.id
+Ref: huellas_vocales.medico_id - medicos.id
+Ref: pacientes.medico_id > medicos.id
+Ref: antecedentes.paciente_id > pacientes.id
+Ref: consultas.medico_id > medicos.id
+Ref: consultas.paciente_id > pacientes.id
+Ref: resumenes_clinicos.consulta_id - consultas.id
+Ref: receta_items.consulta_id > resumenes_clinicos.consulta_id
+Ref: signos_vitales.consulta_id > consultas.id
+Ref: turnos.consulta_id > consultas.id
