@@ -5,13 +5,18 @@ import { minTouchTarget, radius, spacing, useAppTheme } from '@shared/theme';
 interface PrimaryButtonProps {
   label: string;
   onPress: () => void;
-  variant?: 'primary' | 'neutral';
+  variant?: 'primary' | 'neutral' | 'danger';
 }
 
-/** Átomo · Botón principal (CTA Verde) o neutro. */
+/** Átomo · Botón clínico principal (Azul Vitalia), secundario (neutro) o crítico (Stop/alerta). */
 export function PrimaryButton({ label, onPress, variant = 'primary' }: PrimaryButtonProps) {
   const { colors } = useAppTheme();
-  const isPrimary = variant === 'primary';
+
+  const backgroundColor =
+    variant === 'primary' ? colors.cta : variant === 'danger' ? colors.critical : colors.surface;
+  const borderColor =
+    variant === 'primary' ? colors.cta : variant === 'danger' ? colors.critical : colors.border;
+  const textColor = variant === 'neutral' ? colors.text : colors.onCta;
 
   return (
     <Pressable
@@ -20,13 +25,13 @@ export function PrimaryButton({ label, onPress, variant = 'primary' }: PrimaryBu
       style={({ pressed }) => [
         styles.base,
         {
-          backgroundColor: isPrimary ? colors.cta : colors.surface,
-          borderColor: isPrimary ? colors.cta : colors.border,
+          backgroundColor,
+          borderColor,
           opacity: pressed ? 0.85 : 1,
         },
       ]}
     >
-      <Text style={[styles.label, { color: isPrimary ? '#FFFFFF' : colors.text }]}>{label}</Text>
+      <Text style={[styles.label, { color: textColor }]}>{label}</Text>
     </Pressable>
   );
 }
@@ -34,11 +39,12 @@ export function PrimaryButton({ label, onPress, variant = 'primary' }: PrimaryBu
 const styles = StyleSheet.create({
   base: {
     minHeight: minTouchTarget,
-    borderRadius: radius.pill,
+    borderRadius: radius.button,
     borderWidth: 1,
     paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  label: { fontSize: 16, fontWeight: '700' },
+  label: { fontSize: 16, fontWeight: '600', textAlign: 'center' },
 });

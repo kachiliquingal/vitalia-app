@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { radius, spacing, typography, useAppTheme } from '@shared/theme';
-import { EcuadorAccentBar } from '@shared/ui/atoms/EcuadorAccentBar';
 
 interface PlaceholderScreenProps {
+  /** Código de referencia de Figma V3 (ej. "06 · Agenda" o "Modal A"). */
+  screenCode?: string;
   title: string;
   description: string;
   /** Contexto delimitado (DDD) al que pertenece la pantalla. */
@@ -14,11 +15,12 @@ interface PlaceholderScreenProps {
 }
 
 /**
- * Plantilla · Pantalla en construcción.
- * Mantiene la estructura visual del diseño v4 (lienzo, tarjeta, acento Ecuador)
- * mientras cada equipo implementa la pantalla real.
+ * Plantilla marcador · Pantalla o modal navegable alineado a VITALIA+ Azul v3.
+ * Usa exclusivamente tokens de `useAppTheme()` y admite desplazamiento
+ * para navegar por los flujos exactos definidos en el prototipo.
  */
 export function PlaceholderScreen({
+  screenCode,
   title,
   description,
   boundedContext,
@@ -31,35 +33,58 @@ export function PlaceholderScreen({
       edges={['left', 'right']}
       style={[styles.container, { backgroundColor: colors.background }]}
     >
-      <View style={styles.content}>
+      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View
           style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}
         >
-          <Text style={[styles.badge, { color: colors.selection }]}>EN CONSTRUCCIÓN</Text>
+          <View
+            style={[
+              styles.badgePill,
+              { backgroundColor: colors.surfaceElevated, borderColor: colors.border },
+            ]}
+          >
+            <Text style={[styles.badge, { color: colors.primary }]}>
+              {screenCode ? `${screenCode} · PROTOTIPO V3` : 'PROTOTIPO V3'}
+            </Text>
+          </View>
           <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
           <Text style={[styles.description, { color: colors.textMuted }]}>{description}</Text>
           <Text style={[styles.context, { color: colors.textMuted }]}>
             Contexto: {boundedContext}
           </Text>
-          {children}
+          {children ? <View style={styles.actions}>{children}</View> : null}
         </View>
-      </View>
-      <EcuadorAccentBar />
+      </ScrollView>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  content: { flex: 1, justifyContent: 'center', padding: spacing.lg },
+  scrollContent: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    padding: spacing.lg,
+  },
   card: {
     borderRadius: radius.card,
     borderWidth: 1,
     padding: spacing.xl,
     gap: spacing.sm,
   },
-  badge: { ...typography.cardHeader, letterSpacing: 0.8 },
-  title: { ...typography.screenTitle },
-  description: { fontSize: 16, lineHeight: 22 },
-  context: { ...typography.label, marginTop: spacing.sm },
+  badgePill: {
+    alignSelf: 'flex-start',
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+  },
+  badge: { ...typography.cardHeader, letterSpacing: 0.6 },
+  title: { ...typography.screenTitle, marginTop: spacing.xs },
+  description: { fontSize: 15, lineHeight: 22 },
+  context: { ...typography.label, marginTop: spacing.xs },
+  actions: {
+    marginTop: spacing.md,
+    gap: spacing.sm,
+  },
 });

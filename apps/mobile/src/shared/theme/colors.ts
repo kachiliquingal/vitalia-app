@@ -1,26 +1,40 @@
 /**
- * Tokens de color · Sistema de Diseño VITALIA v4 (Kinti · Ecuador).
- * Fuente: Figma «VITALIA – Sistema de Diseño y Prototipo», zonas 1 (Identidad) y 2 (Atomic Design).
+ * Tokens de color · Sistema de Diseño VITALIA+ Azul v3.
+ * Fuente de verdad: `Prototipo/VITALIA+ · Diseño Clínico Completo v2 (Voz y Flujos)`.
  *
  * Reglas del sistema:
- * - Blanco salud + Verde naturaleza como base; Azul para selección y frío.
- * - El rojo se usa EXCLUSIVAMENTE para Stop (■) y alertas críticas.
- * - El tricolor de Ecuador solo aparece como acento sutil en el borde inferior.
+ * - Lienzo clínico claro + tarjetas blancas + Azul Vitalia para acción y selección.
+ * - Morado exclusivo para distintivos y planes PRO.
+ * - Rojo clínico reservado para detener Sesión de Escucha y Alertas de Signos.
  */
 
-/** Paleta base (valores tomados del diseño v4). */
 export const palette = {
-  verdeBosque: '#0B4C3E',
-  verdeVitalia: '#00A878',
-  esmeraldaVida: '#00C689',
-  blancoSalud: '#FFFFFF',
-  lienzoMenta: '#F4FAF7',
-  azulSeleccion: '#1565C0',
-  rojoCritico: '#D92D20',
-  bosqueNocturno: '#071A16',
-  amarilloEcuador: '#FFD100',
-  azulEcuador: '#0038A8',
-  rojoEcuador: '#CE1126',
+  azulVitalia: '#1D4ED8',
+  azulInteractivo: '#2563EB',
+  azulMarino: '#1E3A8A',
+  azulClaro: '#EFF6FF',
+  azulCielo: '#60A5FA',
+  moradoPro: '#5B21B6',
+  moradoProSuave: '#F3E8FF',
+  moradoProOscuro: '#2E1065',
+  moradoProClaro: '#A78BFA',
+  blanco: '#FFFFFF',
+  lienzoClinico: '#F6F8FC',
+  pizarraOscuro: '#0F172A',
+  pizarraMedio: '#64748B',
+  bordeSuave: '#E2E8F0',
+  rojoClinico: '#DC2626',
+  rojoSuave: '#FEF2F2',
+  rojoClaro: '#F87171',
+  rojoOscuro: '#450A0A',
+  verdeClinico: '#059669',
+  verdeClaro: '#34D399',
+  nocheFondo: '#0B1220',
+  nocheSuperficie: '#111B2E',
+  nocheElevada: '#1A2742',
+  nocheBorde: '#1E293B',
+  nocheTexto: '#F8FAFC',
+  nocheTextoSecundario: '#94A3B8',
 } as const;
 
 export interface ColorTokens {
@@ -28,10 +42,16 @@ export interface ColorTokens {
   surface: string;
   surfaceElevated: string;
   primary: string;
+  primaryDark: string;
   cta: string;
+  onCta: string;
   accent: string;
+  pro: string;
+  proSoft: string;
   selection: string;
   critical: string;
+  criticalSoft: string;
+  success: string;
   text: string;
   textMuted: string;
   border: string;
@@ -39,38 +59,43 @@ export interface ColorTokens {
 }
 
 export const lightColors: ColorTokens = {
-  background: palette.lienzoMenta,
-  surface: palette.blancoSalud,
-  surfaceElevated: '#E6F4EE',
-  primary: palette.verdeBosque,
-  cta: palette.verdeVitalia,
-  accent: palette.esmeraldaVida,
-  selection: palette.azulSeleccion,
-  critical: palette.rojoCritico,
-  text: '#092E26',
-  textMuted: '#4A6B62',
-  border: '#CFE3DA',
-  tabInactive: '#7C958E',
+  background: palette.lienzoClinico,
+  surface: palette.blanco,
+  surfaceElevated: palette.azulClaro,
+  primary: palette.azulVitalia,
+  primaryDark: palette.azulMarino,
+  cta: palette.azulVitalia,
+  onCta: palette.blanco,
+  accent: palette.azulInteractivo,
+  pro: palette.moradoPro,
+  proSoft: palette.moradoProSuave,
+  selection: palette.azulVitalia,
+  critical: palette.rojoClinico,
+  criticalSoft: palette.rojoSuave,
+  success: palette.verdeClinico,
+  text: palette.pizarraOscuro,
+  textMuted: palette.pizarraMedio,
+  border: palette.bordeSuave,
+  tabInactive: palette.pizarraMedio,
 };
 
 export const darkColors: ColorTokens = {
-  background: palette.bosqueNocturno,
-  surface: '#0E2923',
-  surfaceElevated: '#163B32',
-  primary: '#EDF8F4',
-  cta: palette.esmeraldaVida,
-  accent: palette.esmeraldaVida,
-  selection: palette.azulSeleccion,
-  critical: palette.rojoCritico,
-  text: '#EDF8F4',
-  textMuted: '#8FB8AC',
-  border: '#1E4B40',
-  tabInactive: '#6F8F86',
+  background: palette.nocheFondo,
+  surface: palette.nocheSuperficie,
+  surfaceElevated: palette.nocheElevada,
+  primary: palette.azulCielo,
+  primaryDark: palette.azulMarino,
+  cta: palette.azulInteractivo,
+  onCta: palette.blanco,
+  accent: palette.azulCielo,
+  pro: palette.moradoProClaro,
+  proSoft: palette.moradoProOscuro,
+  selection: palette.azulCielo,
+  critical: palette.rojoClaro,
+  criticalSoft: palette.rojoOscuro,
+  success: palette.verdeClaro,
+  text: palette.nocheTexto,
+  textMuted: palette.nocheTextoSecundario,
+  border: palette.nocheBorde,
+  tabInactive: palette.nocheTextoSecundario,
 };
-
-/** Acento tricolor del borde inferior (Amarillo · Azul · Rojo). */
-export const ecuadorAccent = [
-  palette.amarilloEcuador,
-  palette.azulEcuador,
-  palette.rojoEcuador,
-] as const;

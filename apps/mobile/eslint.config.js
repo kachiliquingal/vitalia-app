@@ -4,9 +4,11 @@ const expoConfig = require('eslint-config-expo/flat');
 const prettierConfig = require('eslint-config-prettier');
 const boundaries = require('eslint-plugin-boundaries');
 
-// Límites de la arquitectura de la app (eslint-plugin-boundaries).
-// Reglas iniciales según la estructura actual de src/; Jessiel las ajusta
-// cuando defina las carpetas de la app en FRT-01.
+// Límites de arquitectura de la app móvil (eslint-plugin-boundaries · PF-30).
+// Solo se permiten los 5 Bounded Contexts oficiales de VITALIA+:
+// atencion-clinica, pacientes-agenda, asistencia-kinti, signos-vitales y cuenta-plan.
+const CONTEXTOS_OFICIALES =
+  '{atencion-clinica,pacientes-agenda,asistencia-kinti,signos-vitales,cuenta-plan}';
 const mismoContexto = { context: '{{ from.captured.context }}' };
 
 const limitesDeArquitectura = {
@@ -19,19 +21,32 @@ const limitesDeArquitectura = {
     'boundaries/include': ['src/**/*'],
     'boundaries/elements': [
       { type: 'app', pattern: 'src/app/**' },
-      { type: 'dominio', pattern: 'src/contexts/*/domain/**', capture: ['context'] },
-      { type: 'aplicacion', pattern: 'src/contexts/*/application/**', capture: ['context'] },
       {
-        type: 'infraestructura',
-        pattern: 'src/contexts/*/infrastructure/**',
+        type: 'dominio',
+        pattern: `src/contexts/${CONTEXTOS_OFICIALES}/domain/**`,
         capture: ['context'],
       },
-      { type: 'presentacion', pattern: 'src/contexts/*/presentation/**', capture: ['context'] },
+      {
+        type: 'aplicacion',
+        pattern: `src/contexts/${CONTEXTOS_OFICIALES}/application/**`,
+        capture: ['context'],
+      },
+      {
+        type: 'infraestructura',
+        pattern: `src/contexts/${CONTEXTOS_OFICIALES}/infrastructure/**`,
+        capture: ['context'],
+      },
+      {
+        type: 'presentacion',
+        pattern: `src/contexts/${CONTEXTOS_OFICIALES}/presentation/**`,
+        capture: ['context'],
+      },
       { type: 'kernel', pattern: 'src/shared/kernel/**' },
       { type: 'compartido', pattern: 'src/shared/**' },
     ],
   },
   rules: {
+    'boundaries/no-unknown-files': 'error',
     'boundaries/element-types': [
       'error',
       {
