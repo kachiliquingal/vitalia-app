@@ -1,21 +1,15 @@
 -- ============================================================
 -- VITALIA+ | Datos de prueba (seed)
--- SOLO PARA DESARROLLO Y DEMO: el TRUNCATE del inicio BORRA todos los
--- datos de las tablas de negocio (no toca auth.users) y los vuelve a cargar.
--- Todos los datos y textos son ficticios; los textos en Kichwa son de
--- ejemplo y no están validados por un hablante nativo.
-
--- ============================================================
--- PRERREQUISITO ANTES DE EJECUTAR EN UNA BASE NUEVA:
--- 1. Crear 2 usuarios en Supabase -> Authentication -> Users:
---    - maria.quishpe@vitalia.ec
---    - carlos.andrade@vitalia.ec
--- 2. Reemplazar v_medico_1 y v_medico_2 con sus UUIDs reales.
--- Nota: En Supabase Cloud ya están creados y cargados.
+-- SOLO PARA DESARROLLO Y DEMO: el TRUNCATE del inicio limpia las
+-- tablas de negocio (sin tocar auth.users) y vuelve a cargar todo.
+-- Si los usuarios demo no existen en auth.users (ej. en local),
+-- se crean automáticamente con ON CONFLICT DO NOTHING.
+-- Todos los datos y textos son ficticios; los textos en Kichwa son
+-- de ejemplo y no están validados por un hablante nativo.
 -- ============================================================
 DO $$
 DECLARE
-  -- REEMPLAZA ESTOS DOS UUIDs CON LOS DE AUTHENTICATION -> USERS
+  -- UUIDs de los médicos demo (coinciden con Supabase Cloud y se crean solos en local)
   v_medico_1 uuid := 'e17a4bd0-5e9a-4266-869d-d3dd499f936f';
   v_medico_2 uuid := '910b90c8-64c3-40c5-aa6e-47f36381faba';
 
@@ -34,6 +28,26 @@ BEGIN
     public.medicos
   RESTART IDENTITY CASCADE;
   ALTER SEQUENCE public.seq_numero_hc RESTART WITH 1;  -- para que vuelva a empezar en HC-0001
+
+  -- 0. Usuarios en Supabase Auth (para que funcione en local y en Cloud)
+  INSERT INTO auth.users (
+    id, instance_id, aud, role, email, email_confirmed_at,
+    raw_app_meta_data, raw_user_meta_data, created_at, updated_at
+  )
+  VALUES
+    (
+      v_medico_1, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
+      'maria.quishpe@vitalia.ec', now(),
+      '{"provider":"email","providers":["email"]}'::jsonb,
+      '{"nombres":"Dra. María Elena Quishpe"}'::jsonb, now(), now()
+    ),
+    (
+      v_medico_2, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated',
+      'carlos.andrade@vitalia.ec', now(),
+      '{"provider":"email","providers":["email"]}'::jsonb,
+      '{"nombres":"Dr. Carlos Andrade"}'::jsonb, now(), now()
+    )
+  ON CONFLICT DO NOTHING;
 
   -- 1. Médicos
   INSERT INTO public.medicos (id, nombres, cedula, registro_msp, especialidad, centro_salud, plan, pausa_silencio_seg, onboarding_completo)
