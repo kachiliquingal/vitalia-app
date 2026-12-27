@@ -1,0 +1,22 @@
+"""Errores del dominio de Signos Vitales."""
+
+from app.compartido.errores import ReglaNegocioError
+
+
+class LecturaInvalidaError(ReglaNegocioError):
+    """La lectura trae un valor imposible o incoherente (por ejemplo, en el ingreso manual)."""
+
+    def __init__(self, mensaje: str, campo: str | None = None) -> None:
+        super().__init__(mensaje, codigo="lectura_invalida")
+        self.campo = campo
+        self.detalle = {"campo": campo} if campo else None
+
+
+class SignosYaValidadosError(ReglaNegocioError):
+    """El médico ya validó estos signos vitales y no se pueden validar otra vez."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            "Los signos vitales ya fueron validados por el médico.",
+            codigo="signos_ya_validados",
+        )
