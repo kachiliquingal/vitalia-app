@@ -1,0 +1,28 @@
+"""Eventos de dominio de Signos Vitales."""
+
+from dataclasses import dataclass
+from datetime import datetime
+from uuid import UUID
+
+from app.compartido.eventos import EventoDominio
+from app.compartido.ids import ConsultaId
+from app.contextos.signos_vitales.dominio.alertas import Alerta
+
+
+@dataclass(frozen=True)
+class AlertaSignoVitalDetectada(EventoDominio):
+    """Una lectura registrada en la consulta superó un umbral clínico."""
+
+    registro_id: UUID
+    consulta_id: ConsultaId
+    alerta: Alerta
+    medida_en: datetime
+
+
+@dataclass(frozen=True)
+class SignosVitalesValidados(EventoDominio):
+    """El médico revisó y confirmó los signos vitales de la consulta."""
+
+    registro_id: UUID
+    consulta_id: ConsultaId
+    validada_en: datetime
