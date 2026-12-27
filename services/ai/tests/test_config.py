@@ -37,3 +37,18 @@ def test_configuracion_oculta_clave_gemini_en_texto(
 
     assert "clave-prueba-no-real" not in repr(config)
     assert config.gemini_api_key.get_secret_value() == "clave-prueba-no-real"
+
+
+def test_configuracion_resuelve_rutas_dentro_del_volumen(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("MODELS_DIR", str(tmp_path))
+    monkeypatch.setenv("WHISPER_MODEL", "small")
+    monkeypatch.setenv("MMS_TTS_MODEL", "facebook/mms-tts-quw")
+
+    config = ConfiguracionAI(_env_file=None)
+
+    assert config.hf_cache_dir == tmp_path / "hf-cache"
+    assert config.whisper_model_dir == tmp_path / "whisper" / "small"
+    assert config.mms_tts_model_dir == tmp_path / "mms-tts" / "facebook--mms-tts-quw"

@@ -5,15 +5,22 @@ COPY --from=ghcr.io/astral-sh/uv:0.9 /uv /uvx /bin/
 
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
-    PYTHONUNBUFFERED=1
+    PYTHONUNBUFFERED=1 \
+    MODELS_DIR=/models \
+    HF_HOME=/models/hf-cache
 
 WORKDIR /app
+
+RUN mkdir -p /models/hf-cache
 
 # Primero las dependencias, para aprovechar la caché de Docker
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev
 
 COPY app ./app
+COPY scripts ./scripts
+
+VOLUME ["/models"]
 
 EXPOSE 8001
 CMD ["uv", "run", "--no-dev", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8001"]
