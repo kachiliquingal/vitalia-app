@@ -6,6 +6,7 @@ requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115",
     "google-genai>=1.0",
+    "huggingface-hub>=0.26",
     "pydantic-settings>=2.6",
     "redis>=5.2",
     "uvicorn[standard]>=0.30",
