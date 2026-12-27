@@ -72,44 +72,87 @@ CREATE POLICY "pacientes_aislamiento_por_medico"
   USING (medico_id = (select auth.uid()))
   WITH CHECK (medico_id = (select auth.uid()));
 
+-- 5. Tablas hijas: validan también pertenencia del paciente/consulta referenciado
 CREATE POLICY "antecedentes_aislamiento_por_medico"
   ON public.antecedentes
   FOR ALL
   TO authenticated
   USING (medico_id = (select auth.uid()))
-  WITH CHECK (medico_id = (select auth.uid()));
+  WITH CHECK (
+    medico_id = (select auth.uid())
+    AND EXISTS (
+      SELECT 1 FROM public.pacientes p
+      WHERE p.id = antecedentes.paciente_id
+        AND p.medico_id = (select auth.uid())
+    )
+  );
 
 CREATE POLICY "consultas_aislamiento_por_medico"
   ON public.consultas
   FOR ALL
   TO authenticated
   USING (medico_id = (select auth.uid()))
-  WITH CHECK (medico_id = (select auth.uid()));
+  WITH CHECK (
+    medico_id = (select auth.uid())
+    AND EXISTS (
+      SELECT 1 FROM public.pacientes p
+      WHERE p.id = consultas.paciente_id
+        AND p.medico_id = (select auth.uid())
+    )
+  );
 
 CREATE POLICY "resumenes_clinicos_aislamiento_por_medico"
   ON public.resumenes_clinicos
   FOR ALL
   TO authenticated
   USING (medico_id = (select auth.uid()))
-  WITH CHECK (medico_id = (select auth.uid()));
+  WITH CHECK (
+    medico_id = (select auth.uid())
+    AND EXISTS (
+      SELECT 1 FROM public.consultas c
+      WHERE c.id = resumenes_clinicos.consulta_id
+        AND c.medico_id = (select auth.uid())
+    )
+  );
 
 CREATE POLICY "receta_items_aislamiento_por_medico"
   ON public.receta_items
   FOR ALL
   TO authenticated
   USING (medico_id = (select auth.uid()))
-  WITH CHECK (medico_id = (select auth.uid()));
+  WITH CHECK (
+    medico_id = (select auth.uid())
+    AND EXISTS (
+      SELECT 1 FROM public.consultas c
+      WHERE c.id = receta_items.consulta_id
+        AND c.medico_id = (select auth.uid())
+    )
+  );
 
 CREATE POLICY "signos_vitales_aislamiento_por_medico"
   ON public.signos_vitales
   FOR ALL
   TO authenticated
   USING (medico_id = (select auth.uid()))
-  WITH CHECK (medico_id = (select auth.uid()));
+  WITH CHECK (
+    medico_id = (select auth.uid())
+    AND EXISTS (
+      SELECT 1 FROM public.consultas c
+      WHERE c.id = signos_vitales.consulta_id
+        AND c.medico_id = (select auth.uid())
+    )
+  );
 
 CREATE POLICY "turnos_aislamiento_por_medico"
   ON public.turnos
   FOR ALL
   TO authenticated
   USING (medico_id = (select auth.uid()))
-  WITH CHECK (medico_id = (select auth.uid()));
+  WITH CHECK (
+    medico_id = (select auth.uid())
+    AND EXISTS (
+      SELECT 1 FROM public.consultas c
+      WHERE c.id = turnos.consulta_id
+        AND c.medico_id = (select auth.uid())
+    )
+  );
