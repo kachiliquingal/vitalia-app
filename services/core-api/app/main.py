@@ -4,7 +4,18 @@ Aquí solo se arma la aplicación FastAPI. Las rutas de cada contexto se registr
 desde su capa api a medida que se implementan (BCK-01 y siguientes).
 """
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.compartido.auth import (
+    MedicoAutenticado,
+    MiddlewareAuthSupabase,
+    obtener_medico_actual,
+)
+from app.compartido.config import obtener_configuracion
+from app.compartido.errores import registrar_manejadores_errores
+
+config = obtener_configuracion()
 
 app = FastAPI(
     title="VITALIA+ · core-api",
@@ -12,8 +23,26 @@ app = FastAPI(
     description="Dominio y API de VITALIA+ (DDD y arquitectura hexagonal).",
 )
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=config.lista_cors_origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+app.add_middleware(MiddlewareAuthSupabase)
+registrar_manejadores_errores(app)
+
 
 @app.get("/health", tags=["plataforma"])
 def health() -> dict[str, str]:
     """Indica que el servicio está arriba. Lo usan Docker Compose y el hito DEV-09."""
     return {"estado": "ok", "servicio": "core-api"}
+
+
+@app.get("/auth/yo", tags=["plataforma"])
+def perfil_sesion(
+    medico: MedicoAutenticado = Depends(obtener_medico_actual),  # noqa: B008
+) -> dict[str, str | None]:
+    """Devuelve la identidad del médico extraída del JWT de Supabase."""
+    return {"medico_id": str(medico.id), "email": medico.email}
