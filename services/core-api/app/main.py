@@ -13,7 +13,7 @@ from app.compartido.auth import (
     obtener_medico_actual,
 )
 from app.compartido.config import obtener_configuracion
-from app.compartido.errores import registrar_manejadores_errores
+from app.compartido.errores_http import registrar_manejadores_errores
 
 config = obtener_configuracion()
 
@@ -26,7 +26,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=config.lista_cors_origins,
-    allow_credentials=True,
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
