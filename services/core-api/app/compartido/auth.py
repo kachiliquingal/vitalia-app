@@ -12,9 +12,13 @@ from jwt import PyJWKClient
 from starlette.middleware.base import BaseHTTPMiddleware
 
 from app.compartido.config import Configuracion, obtener_configuracion
-from app.compartido.errores import NoAutorizadoError, respuesta_error
+from app.compartido.errores import NoAutorizadoError
+from app.compartido.errores_http import respuesta_error
 
 RUTAS_PUBLICAS = frozenset({"/health", "/docs", "/redoc", "/openapi.json"})
+ALGORITMOS_HMAC = ["HS256"]
+ALGORITMOS_JWKS = ["ES256", "RS256"]
+AUDIENCIA_PERMITIDA = "authenticated"
 
 
 @dataclass(frozen=True)
@@ -31,23 +35,28 @@ def _obtener_jwks_client(jwks_url: str) -> PyJWKClient:
 
 
 def verificar_jwt(token: str, config: Configuracion | None = None) -> MedicoAutenticado:
-    """Valida la firma y expiración de un JWT emitido por Supabase Auth."""
+    """Valida la firma, audiencia, expiración y claims obligatorios de un JWT de Supabase."""
     cfg = config or obtener_configuracion()
     try:
         header = jwt.get_unverified_header(token)
-        algoritmo = header.get("alg", "HS256")
-        if algoritmo.startswith("HS"):
+        algoritmo = header.get("alg")
+        if algoritmo in ALGORITMOS_HMAC:
             if not cfg.supabase_jwt_secret:
                 raise NoAutorizadoError("Secreto JWT de Supabase no configurado.")
             clave: Any = cfg.supabase_jwt_secret
-        else:
+            algoritmos_permitidos = ALGORITMOS_HMAC
+        elif algoritmo in ALGORITMOS_JWKS:
             clave = _obtener_jwks_client(cfg.jwks_url).get_signing_key_from_jwt(token).key
+            algoritmos_permitidos = ALGORITMOS_JWKS
+        else:
+            raise NoAutorizadoError("Algoritmo JWT no permitido.")
 
         payload = jwt.decode(
             token,
             clave,
-            algorithms=[algoritmo],
-            options={"verify_aud": False},
+            algorithms=algoritmos_permitidos,
+            audience=AUDIENCIA_PERMITIDA,
+            options={"require": ["exp", "sub"]},
         )
         sub = payload.get("sub")
         if not sub:
