@@ -1,5 +1,6 @@
 from enum import StrEnum
 from typing import Annotated, Any, Literal, Self
+
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 # Formato en Redis: audio:{turno|dictado}:{origen_id}:{fragmento_id} sin datos personales.
