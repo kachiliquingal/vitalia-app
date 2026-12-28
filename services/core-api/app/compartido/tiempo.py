@@ -42,7 +42,11 @@ def medianoche_siguiente_ecuador(fecha: date) -> datetime:
 
 def validar_con_zona_horaria(valor: datetime, campo: str) -> datetime:
     """Exige que un datetime incluya zona horaria explícita."""
-    if not isinstance(valor, datetime) or valor.tzinfo is None or valor.tzinfo.utcoffset(valor) is None:
+    if (
+        not isinstance(valor, datetime)
+        or valor.tzinfo is None
+        or valor.tzinfo.utcoffset(valor) is None
+    ):
         raise ReglaNegocioError(
             f"El campo '{campo}' debe incluir zona horaria.",
             codigo=f"{campo}_invalido",
