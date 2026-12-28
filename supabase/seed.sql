@@ -72,8 +72,8 @@ BEGIN
   -- 1. Médicos
   INSERT INTO public.medicos (id, nombres, cedula, registro_msp, especialidad, centro_salud, plan, pausa_silencio_seg, onboarding_completo)
   VALUES
-    (v_medico_1, 'Dra. María Elena Quishpe', '1718293041', 'MSP-EC-10492', 'Medicina General', 'Subcentro de Salud Cayambe', 'esencial', 3, true),
-    (v_medico_2, 'Dr. Carlos Andrade', '1720394852', 'MSP-EC-20815', 'Medicina Familiar', 'Centro de Salud Tabacundo', 'ilimitado', 3, true);
+    (v_medico_1, 'Dra. María Elena Quishpe', '1718293044', 'MSP-EC-10492', 'Medicina General', 'Subcentro de Salud Cayambe', 'esencial', 3, true),
+    (v_medico_2, 'Dr. Carlos Andrade', '1720394855', 'MSP-EC-20815', 'Medicina Familiar', 'Centro de Salud Tabacundo', 'ilimitado', 3, true);
 
   -- 2. Huella vocal (estado P1)
   INSERT INTO public.huellas_vocales (medico_id, frases_completadas, activa)
