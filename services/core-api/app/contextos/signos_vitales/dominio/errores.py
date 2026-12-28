@@ -31,3 +31,10 @@ class MedicoNoAutorizadoError(ErrorAplicacion):
             codigo="medico_no_autorizado",
             status_code=403,
         )
+
+
+class SensorNoDisponibleError(ErrorAplicacion):
+    """El sensor está desconectado o no respondió a tiempo."""
+
+    def __init__(self, mensaje: str = "El sensor no está disponible.") -> None:
+        super().__init__(mensaje, codigo="sensor_no_disponible", status_code=503)

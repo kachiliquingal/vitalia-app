@@ -12,14 +12,10 @@ from typing import Protocol, runtime_checkable
 from app.contextos.signos_vitales.dominio.lectura import Lectura
 
 
-class SensorNoDisponibleError(Exception):
-    """El sensor está desconectado o no respondió a tiempo."""
-
-
 @runtime_checkable
 class SensorPort(Protocol):
     """Fuente de lecturas de signos vitales (simulada o real)."""
 
     def leer(self) -> Lectura:
-        """Toma una lectura ahora. Lanza SensorNoDisponibleError si no puede."""
+        """Toma una lectura ahora. Lanza SensorNoDisponibleError (errores.py) si no puede."""
         ...
