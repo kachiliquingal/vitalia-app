@@ -43,9 +43,9 @@ Las lecturas salen por la salida estándar, una por línea; los mensajes de inic
 
 El simulador solo produce lecturas. Decidir si una lectura es una alerta le toca al dominio de Signos Vitales en core-api (PF-40).
 
-## Formato de una lectura (provisional)
+## Formato de una lectura
 
-Los nombres de los signos vitales son los de la tabla `signos_vitales` de Supabase. El formato final se acuerda con el equipo en PF-41.
+El formato está definido en el contrato del equipo: esquema `LecturaSignosVitales` de [`packages/contracts/openapi.yaml`](../../packages/contracts/openapi.yaml). Los nombres de los signos vitales son los de la tabla `signos_vitales` de Supabase. Una prueba de contrato (`tests/test_contrato.py`) valida las lecturas de los cuatro escenarios contra ese esquema, así el simulador y el contrato no se pueden separar sin que falle el CI.
 
 ```json
 {
@@ -86,4 +86,5 @@ Los nombres de los signos vitales son los de la tabla `signos_vitales` de Supaba
 - `medida_en` está en UTC (ISO 8601).
 - Si un equipo está desconectado, sus valores van en `null` y su `conectado` en `false`.
 - La batería baja 0,05 % por lectura en cada equipo conectado.
-- `escenario` y `equipos` sirven para la demo y la app; no tienen columna en `signos_vitales` (se decide en PF-41 si se guardan).
+- `escenario` y `equipos` sirven para la demo y la app; no se guardan en `signos_vitales`.
+- Las alertas no viajan en la lectura: las calcula core-api al registrarla (PF-40).

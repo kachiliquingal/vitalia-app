@@ -82,7 +82,7 @@ def test_la_misma_semilla_produce_las_mismas_lecturas() -> None:
     assert generar(Escenario.NORMAL, 10) == generar(Escenario.NORMAL, 10)
 
 
-def test_el_json_tiene_el_formato_provisional() -> None:
+def test_el_json_tiene_los_campos_del_contrato_en_orden() -> None:
     lectura = generar(Escenario.FIEBRE, 1)[0]
 
     datos = json.loads(lectura.a_json())
