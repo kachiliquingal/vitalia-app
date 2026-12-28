@@ -1,9 +1,9 @@
 """Modelos ORM de SQLAlchemy para el contexto Cuenta y Plan."""
 
-from datetime import datetime
+from datetime import date, datetime
 from uuid import UUID
 
-from sqlalchemy import Boolean, DateTime, Enum, SmallInteger, Text, func
+from sqlalchemy import Boolean, Date, DateTime, Enum, SmallInteger, Text, func
 from sqlalchemy.dialects.postgresql import UUID as PGUUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -33,3 +33,14 @@ class MedicoORM(BaseORM):
         nullable=False,
         server_default=func.now(),
     )
+
+class CuotaDiariaORM(BaseORM):
+    """Mapeo ORM de public.cuotas_diarias en Supabase/PostgreSQL."""
+
+    __tablename__ = "cuotas_diarias"
+    __table_args__ = {"schema": "public"}
+
+    medico_id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), primary_key=True)
+    fecha: Mapped[date] = mapped_column(Date, primary_key=True)
+    consultas_completadas: Mapped[int] = mapped_column(SmallInteger, nullable=False, default=0)
+    premio_otorgado: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
