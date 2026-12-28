@@ -54,7 +54,9 @@ class ClienteIAHTTP:
                     respuesta = httpx.post(url, json=payload, timeout=self._timeout)
             except httpx.TimeoutException as exc:
                 ultimo_error = exc
-                logger.warning("Timeout llamando a services/ai (%s), intento %d.", ruta, intento + 1)
+                logger.warning(
+                    "Timeout llamando a services/ai (%s), intento %d.", ruta, intento + 1
+                )
                 if intento < self._max_reintentos:
                     time.sleep(self._espera * (intento + 1))
                     continue
