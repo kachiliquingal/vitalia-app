@@ -1,4 +1,8 @@
-"""Eventos de dominio de Signos Vitales."""
+"""Eventos de dominio de Signos Vitales.
+
+Los dos primeros son el contrato hacia Atención Clínica definido en
+ARCHITECTURE.md (`SV -- LecturaRegistrada · AlertaDeSignosEmitida --> AC`).
+"""
 
 from dataclasses import dataclass
 from datetime import datetime
@@ -10,7 +14,17 @@ from app.contextos.signos_vitales.dominio.alertas import Alerta
 
 
 @dataclass(frozen=True)
-class AlertaSignoVitalDetectada(EventoDominio):
+class LecturaRegistrada(EventoDominio):
+    """Hay una lectura nueva en la consulta, pendiente de que el médico la valide."""
+
+    registro_id: UUID
+    consulta_id: ConsultaId
+    medida_en: datetime
+    tiene_alertas: bool
+
+
+@dataclass(frozen=True)
+class AlertaDeSignosEmitida(EventoDominio):
     """Una lectura registrada en la consulta superó un umbral clínico."""
 
     registro_id: UUID

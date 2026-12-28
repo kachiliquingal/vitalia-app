@@ -1,6 +1,7 @@
 """Agregado RegistroSignosVitales: una lectura asociada a una consulta.
 
-Al registrarse calcula sus alertas y anota un evento por cada una. El médico
+Al registrarse calcula sus alertas y anota LecturaRegistrada (siempre) y un
+AlertaDeSignosEmitida por cada alerta. El médico
 puede validarla una sola vez. Los eventos se acumulan en el agregado y la capa
 de aplicación los publica con `extraer_eventos()` después de guardarlo.
 """
@@ -16,7 +17,8 @@ from app.contextos.signos_vitales.dominio.errores import (
     SignosYaValidadosError,
 )
 from app.contextos.signos_vitales.dominio.eventos import (
-    AlertaSignoVitalDetectada,
+    AlertaDeSignosEmitida,
+    LecturaRegistrada,
     SignosVitalesValidados,
 )
 from app.contextos.signos_vitales.dominio.lectura import Lectura
@@ -48,7 +50,7 @@ class RegistroSignosVitales:
         lectura: Lectura,
         id: UUID | None = None,
     ) -> "RegistroSignosVitales":
-        """Crea el registro, evalúa sus alertas y anota un evento por cada una."""
+        """Crea el registro, evalúa sus alertas y anota sus eventos."""
         registro = cls(
             id=id or nuevo_uuid(),
             consulta_id=consulta_id,
@@ -56,9 +58,17 @@ class RegistroSignosVitales:
             lectura=lectura,
             alertas=evaluar_alertas(lectura),
         )
+        registro._eventos.append(
+            LecturaRegistrada(
+                registro_id=registro.id,
+                consulta_id=consulta_id,
+                medida_en=lectura.medida_en,
+                tiene_alertas=bool(registro.alertas),
+            )
+        )
         for alerta in registro.alertas:
             registro._eventos.append(
-                AlertaSignoVitalDetectada(
+                AlertaDeSignosEmitida(
                     registro_id=registro.id,
                     consulta_id=consulta_id,
                     alerta=alerta,

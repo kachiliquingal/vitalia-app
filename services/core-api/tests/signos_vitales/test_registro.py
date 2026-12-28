@@ -11,7 +11,8 @@ from app.contextos.signos_vitales.dominio.errores import (
     SignosYaValidadosError,
 )
 from app.contextos.signos_vitales.dominio.eventos import (
-    AlertaSignoVitalDetectada,
+    AlertaDeSignosEmitida,
+    LecturaRegistrada,
     SignosVitalesValidados,
 )
 from app.contextos.signos_vitales.dominio.lectura import Lectura, Origen, PresionArterial
@@ -27,20 +28,27 @@ def registrar(**valores: object) -> RegistroSignosVitales:
     return RegistroSignosVitales.registrar(CONSULTA, MEDICO, lectura)
 
 
-def test_registro_normal_no_tiene_alertas_ni_eventos() -> None:
+def test_registro_normal_solo_avisa_que_hay_una_lectura_pendiente() -> None:
     registro = registrar(temperatura_c=36.7, spo2_pct=98, presion=PresionArterial(115, 75))
 
     assert not registro.tiene_alertas
     assert registro.codigos_alerta == []
-    assert registro.extraer_eventos() == []
+    (evento,) = registro.extraer_eventos()
+    assert isinstance(evento, LecturaRegistrada)
+    assert evento.registro_id == registro.id
+    assert evento.consulta_id == CONSULTA
+    assert evento.medida_en == AHORA
+    assert evento.tiene_alertas is False
 
 
-def test_registro_con_fiebre_anota_un_evento_de_alerta() -> None:
+def test_registro_con_fiebre_anota_la_lectura_y_su_alerta() -> None:
     registro = registrar(temperatura_c=38.4, spo2_pct=96)
 
     assert registro.codigos_alerta == ["fiebre"]
-    (evento,) = registro.extraer_eventos()
-    assert isinstance(evento, AlertaSignoVitalDetectada)
+    lectura_registrada, evento = registro.extraer_eventos()
+    assert isinstance(lectura_registrada, LecturaRegistrada)
+    assert lectura_registrada.tiene_alertas is True
+    assert isinstance(evento, AlertaDeSignosEmitida)
     assert evento.registro_id == registro.id
     assert evento.consulta_id == CONSULTA
     assert evento.alerta.tipo is TipoAlerta.FIEBRE
@@ -48,12 +56,13 @@ def test_registro_con_fiebre_anota_un_evento_de_alerta() -> None:
     assert evento.medida_en == AHORA
 
 
-def test_un_evento_por_cada_alerta() -> None:
+def test_un_evento_por_cada_alerta_despues_de_lectura_registrada() -> None:
     registro = registrar(temperatura_c=39.4, spo2_pct=90, presion=PresionArterial(182, 112))
 
-    eventos = registro.extraer_eventos()
+    primero, *alertas = registro.extraer_eventos()
 
-    assert [e.alerta.tipo for e in eventos] == [  # type: ignore[attr-defined]
+    assert isinstance(primero, LecturaRegistrada)
+    assert [e.alerta.tipo for e in alertas] == [  # type: ignore[attr-defined]
         TipoAlerta.FIEBRE,
         TipoAlerta.SPO2_BAJA,
         TipoAlerta.PRESION_ALTA,
@@ -63,12 +72,13 @@ def test_un_evento_por_cada_alerta() -> None:
 def test_extraer_eventos_los_vacia_para_no_publicarlos_dos_veces() -> None:
     registro = registrar(spo2_pct=89)
 
-    assert len(registro.extraer_eventos()) == 1
+    assert len(registro.extraer_eventos()) == 2
     assert registro.extraer_eventos() == []
 
 
 def test_el_medico_valida_una_sola_vez() -> None:
     registro = registrar(temperatura_c=37.0)
+    registro.extraer_eventos()  # descarta LecturaRegistrada
     validacion = AHORA + timedelta(minutes=3)
 
     registro.validar(validacion)
@@ -94,7 +104,7 @@ def test_los_eventos_se_pueden_publicar_en_el_bus_compartido() -> None:
     bus = BusEventos()
     recibidas: list[str] = []
     bus.suscribir(
-        AlertaSignoVitalDetectada,
+        AlertaDeSignosEmitida,
         lambda e: recibidas.append(e.alerta.mensaje),  # type: ignore[attr-defined]
     )
 
