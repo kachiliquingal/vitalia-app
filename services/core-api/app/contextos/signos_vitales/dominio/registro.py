@@ -1,9 +1,11 @@
 """Agregado RegistroSignosVitales: una lectura asociada a una consulta.
 
 Al registrarse calcula sus alertas y anota LecturaRegistrada (siempre) y un
-AlertaDeSignosEmitida por cada alerta. El médico
-puede validarla una sola vez. Los eventos se acumulan en el agregado y la capa
-de aplicación los publica con `extraer_eventos()` después de guardarlo.
+AlertaDeSignosEmitida por cada alerta. Solo el médico de la consulta puede
+validarla, una sola vez y no antes de la medición. El estado se expone como
+propiedades de solo lectura: solo cambia a través de los métodos del agregado.
+Los eventos se acumulan y la capa de aplicación los publica con
+`extraer_eventos()` después de guardarlo.
 """
 
 from datetime import datetime
@@ -14,6 +16,7 @@ from app.compartido.ids import ConsultaId, MedicoId, nuevo_uuid
 from app.contextos.signos_vitales.dominio.alertas import Alerta, evaluar_alertas
 from app.contextos.signos_vitales.dominio.errores import (
     LecturaInvalidaError,
+    MedicoNoAutorizadoError,
     SignosYaValidadosError,
 )
 from app.contextos.signos_vitales.dominio.eventos import (
@@ -34,13 +37,37 @@ class RegistroSignosVitales:
         alertas: tuple[Alerta, ...],
         validada_en: datetime | None = None,
     ) -> None:
-        self.id = id
-        self.consulta_id = consulta_id
-        self.medico_id = medico_id
-        self.lectura = lectura
-        self.alertas = alertas
-        self.validada_en = validada_en
+        self._id = id
+        self._consulta_id = consulta_id
+        self._medico_id = medico_id
+        self._lectura = lectura
+        self._alertas = tuple(alertas)
+        self._validada_en = validada_en
         self._eventos: list[EventoDominio] = []
+
+    @property
+    def id(self) -> UUID:
+        return self._id
+
+    @property
+    def consulta_id(self) -> ConsultaId:
+        return self._consulta_id
+
+    @property
+    def medico_id(self) -> MedicoId:
+        return self._medico_id
+
+    @property
+    def lectura(self) -> Lectura:
+        return self._lectura
+
+    @property
+    def alertas(self) -> tuple[Alerta, ...]:
+        return self._alertas
+
+    @property
+    def validada_en(self) -> datetime | None:
+        return self._validada_en
 
     @classmethod
     def registrar(
@@ -90,15 +117,21 @@ class RegistroSignosVitales:
         """Valores para la columna `alertas` (text[]) de la base de datos."""
         return [alerta.tipo.value for alerta in self.alertas]
 
-    def validar(self, cuando: datetime) -> None:
-        """El médico confirma la lectura. Solo se puede hacer una vez."""
+    def validar(self, medico_id: MedicoId, cuando: datetime) -> None:
+        """El médico de la consulta confirma la lectura, una sola vez."""
+        if medico_id != self._medico_id:
+            raise MedicoNoAutorizadoError()
         if self.esta_validado:
             raise SignosYaValidadosError()
         if cuando.tzinfo is None:
             raise LecturaInvalidaError(
                 "La fecha de validación debe incluir zona horaria.", campo="validada_en"
             )
-        self.validada_en = cuando
+        if cuando < self._lectura.medida_en:
+            raise LecturaInvalidaError(
+                "La validación no puede ser anterior a la medición.", campo="validada_en"
+            )
+        self._validada_en = cuando
         self._eventos.append(
             SignosVitalesValidados(
                 registro_id=self.id, consulta_id=self.consulta_id, validada_en=cuando

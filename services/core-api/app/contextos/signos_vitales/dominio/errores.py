@@ -1,6 +1,6 @@
 """Errores del dominio de Signos Vitales."""
 
-from app.compartido.errores import ReglaNegocioError
+from app.compartido.errores import ErrorAplicacion, ReglaNegocioError
 
 
 class LecturaInvalidaError(ReglaNegocioError):
@@ -19,4 +19,15 @@ class SignosYaValidadosError(ReglaNegocioError):
         super().__init__(
             "Los signos vitales ya fueron validados por el médico.",
             codigo="signos_ya_validados",
+        )
+
+
+class MedicoNoAutorizadoError(ErrorAplicacion):
+    """Solo el médico de la consulta puede validar sus signos vitales."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            "Solo el médico de la consulta puede validar estos signos vitales.",
+            codigo="medico_no_autorizado",
+            status_code=403,
         )
