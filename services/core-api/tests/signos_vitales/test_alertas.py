@@ -110,3 +110,23 @@ def test_el_mensaje_muestra_el_valor_medido() -> None:
 def test_los_codigos_coinciden_con_el_seed_y_la_base_de_datos() -> None:
     assert TipoAlerta.FIEBRE == "fiebre"  # ARRAY['fiebre'] en seed.sql
     assert {s.value for s in Severidad} <= {"leve", "moderada", "grave"}
+
+
+@pytest.mark.parametrize(
+    ("temperatura", "severidad", "mensaje"),
+    [
+        (39.06, Severidad.GRAVE, "Fiebre: 39.1 °C"),  # se guarda 39.1 → grave
+        (38.06, Severidad.MODERADA, "Fiebre: 38.1 °C"),  # se guarda 38.1 → alerta
+    ],
+)
+def test_la_alerta_usa_el_valor_redondeado_que_guarda_postgres(
+    temperatura: float, severidad: Severidad, mensaje: str
+) -> None:
+    (alerta,) = evaluar_alertas(lectura(temperatura_c=temperatura))
+
+    assert alerta.severidad is severidad
+    assert alerta.mensaje == mensaje
+
+
+def test_38_04_se_guarda_como_38_0_y_no_es_fiebre() -> None:
+    assert evaluar_alertas(lectura(temperatura_c=38.04)) == ()
