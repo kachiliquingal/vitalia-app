@@ -1,7 +1,8 @@
 """Genera lecturas de signos vitales en JSON según el escenario elegido.
 
-Formato PROVISIONAL (se cierra con el equipo en PF-41). Los nombres de los
-signos vitales son los de la tabla `signos_vitales` de Supabase (PF-25):
+Formato definido en packages/contracts/openapi.yaml (esquema LecturaSignosVitales,
+PF-41). Los nombres de los signos vitales son los de la tabla `signos_vitales`
+de Supabase (PF-25):
 
     {
       "medida_en": "2026-12-23T19:30:00Z",
