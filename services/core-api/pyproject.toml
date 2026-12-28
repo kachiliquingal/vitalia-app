@@ -9,6 +9,8 @@ dependencies = [
     "psycopg[binary]>=3.2",
     "pydantic-settings>=2.6",
     "pyjwt[crypto]>=2.9",
+    "python-multipart>=0.0.9",
+    "redis>=5.2",
     "sqlalchemy>=2.0",
     "uvicorn[standard]>=0.30",
 ]
@@ -76,7 +78,7 @@ source_modules = [
     "app.contextos.signos_vitales.dominio",
     "app.contextos.cuenta_plan.dominio",
 ]
-forbidden_modules = ["fastapi", "starlette", "uvicorn", "httpx", "sqlalchemy", "psycopg"]
+forbidden_modules = ["fastapi", "starlette", "uvicorn", "httpx", "sqlalchemy", "psycopg", "redis"]
 
 [[tool.importlinter.contracts]]
 name = "El núcleo compartido no conoce a los contextos"
