@@ -96,9 +96,7 @@ class VerificadorCuotaSQLAlchemy:
             .first()
         )
         if fila is None:
-            raise NoEncontradoError(
-                "El perfil profesional del médico aún no ha sido registrado."
-            )
+            raise NoEncontradoError("El perfil profesional del médico aún no ha sido registrado.")
 
         plan = str(fila["plan"])
         completadas = int(fila["consultas_completadas"])

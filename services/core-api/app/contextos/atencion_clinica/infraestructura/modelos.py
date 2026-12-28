@@ -38,9 +38,7 @@ class ConsultaORM(BaseORM):
     paciente_id: Mapped[UUID] = mapped_column(PGUUID(as_uuid=True), nullable=False)
     estado: Mapped[str] = mapped_column(CONSULTA_ESTADO_ENUM, nullable=False, default="programada")
     modo: Mapped[str] = mapped_column(MODO_CONSULTA_ENUM, nullable=False, default="mismo_idioma")
-    programada_para: Mapped[datetime | None] = mapped_column(
-        DateTime(timezone=True), nullable=True
-    )
+    programada_para: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     iniciada_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     guardada_en: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     nota_clinica: Mapped[str | None] = mapped_column(Text, nullable=True)

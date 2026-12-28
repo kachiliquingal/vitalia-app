@@ -12,12 +12,13 @@ from app.compartido.ids import MedicoId
 from app.contextos.cuenta_plan.api.esquemas import (
     ActualizarPerfilMedicoRequest,
     CredencialesRequest,
+    CuotaDiariaResponse,
     MedicoResponse,
     MensajeResponse,
     RecuperarContrasenaRequest,
     SesionAuthResponse,
-    CuotaDiariaResponse,
 )
+from app.contextos.cuenta_plan.aplicacion.cuota import ServicioCuotaDiaria
 from app.contextos.cuenta_plan.aplicacion.servicios import (
     DatosPerfilMedico,
     ServicioAuth,
@@ -26,13 +27,11 @@ from app.contextos.cuenta_plan.aplicacion.servicios import (
 from app.contextos.cuenta_plan.infraestructura.proveedor_supabase_auth import (
     ProveedorSupabaseAuth,
 )
-from app.contextos.cuenta_plan.infraestructura.repositorio_medicos import (
-    RepositorioMedicosSQLAlchemy,
-)
-from app.contextos.cuenta_plan.api.esquemas import CuotaDiariaResponse
-from app.contextos.cuenta_plan.aplicacion.cuota import ServicioCuotaDiaria
 from app.contextos.cuenta_plan.infraestructura.repositorio_cuotas import (
     RepositorioCuotasSQLAlchemy,
+)
+from app.contextos.cuenta_plan.infraestructura.repositorio_medicos import (
+    RepositorioMedicosSQLAlchemy,
 )
 
 router_auth = APIRouter(prefix="/auth", tags=["cuenta-plan"])
@@ -116,6 +115,7 @@ def actualizar_mi_perfil(
     )
     medico = servicio.guardar_perfil(MedicoId(medico_auth.id), datos)
     return MedicoResponse.desde_dominio(medico)
+
 
 def obtener_servicio_cuota(
     sesion: Annotated[Session, Depends(obtener_sesion)],

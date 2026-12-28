@@ -34,6 +34,7 @@ class MedicoORM(BaseORM):
         server_default=func.now(),
     )
 
+
 class CuotaDiariaORM(BaseORM):
     """Mapeo ORM de public.cuotas_diarias en Supabase/PostgreSQL."""
 

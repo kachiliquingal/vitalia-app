@@ -5,9 +5,9 @@ from uuid import UUID
 
 from pydantic import BaseModel, Field
 
+from app.contextos.cuenta_plan.dominio.cuota import CuotaDiaria
 from app.contextos.cuenta_plan.dominio.medico import Medico
 from app.contextos.cuenta_plan.dominio.puertos import SesionAuth
-from app.contextos.cuenta_plan.dominio.cuota import CuotaDiaria
 
 
 class CredencialesRequest(BaseModel):
@@ -91,6 +91,7 @@ class MedicoResponse(BaseModel):
             onboarding_completo=medico.onboarding_completo,
             creado_en=medico.creado_en,
         )
+
 
 class CuotaDiariaResponse(BaseModel):
     """Estado de cuota diaria del médico en zona horaria America/Guayaquil."""

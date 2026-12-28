@@ -23,9 +23,7 @@ class RepositorioCuotasSQLAlchemy:
             select(MedicoORM.plan).where(MedicoORM.id == medico_id)
         ).scalar_one_or_none()
         if plan_valor is None:
-            raise NoEncontradoError(
-                "El perfil profesional del médico aún no ha sido registrado."
-            )
+            raise NoEncontradoError("El perfil profesional del médico aún no ha sido registrado.")
 
         fila = self._sesion.execute(
             select(CuotaDiariaORM).where(

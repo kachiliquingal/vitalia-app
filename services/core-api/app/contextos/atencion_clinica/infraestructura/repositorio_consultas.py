@@ -138,9 +138,7 @@ class RepositorioConsultasSQLAlchemy:
             self._sesion.commit()
         except IntegrityError as exc:
             self._sesion.rollback()
-            raise ConflictoError(
-                "El médico ya tiene una consulta activa en curso."
-            ) from exc
+            raise ConflictoError("El médico ya tiene una consulta activa en curso.") from exc
 
         self._sesion.refresh(modelo)
         return _consulta_a_dominio(modelo)
