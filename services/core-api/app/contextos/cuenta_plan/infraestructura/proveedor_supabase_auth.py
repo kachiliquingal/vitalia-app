@@ -44,7 +44,18 @@ class ProveedorSupabaseAuth:
                 status_code=503,
             ) from exc
 
-        datos: dict[str, Any] = respuesta.json() if respuesta.content else {}
+        datos: dict[str, Any] = {}
+        if respuesta.content:
+            try:
+                cuerpo = respuesta.json()
+            except ValueError as exc:
+                raise ErrorAplicacion(
+                    mensaje="Respuesta inválida del servicio de autenticación.",
+                    codigo="auth_no_disponible",
+                    status_code=503,
+                ) from exc
+            if isinstance(cuerpo, dict):
+                datos = cuerpo
         if respuesta.status_code >= 400:
             mensaje = (
                 datos.get("msg")

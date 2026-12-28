@@ -91,6 +91,37 @@ class Medico:
                 codigo="onboarding_invalido",
             )
 
+    @classmethod
+    def reconstruir(
+        cls,
+        *,
+        id: MedicoId,
+        nombres: str,
+        cedula: str,
+        registro_msp: str,
+        especialidad: str,
+        centro_salud: str,
+        plan: PlanTipo = PlanTipo.ESENCIAL,
+        plan_vence_en: datetime | None = None,
+        pausa_silencio_seg: int = 3,
+        onboarding_completo: bool = False,
+        creado_en: datetime | None = None,
+    ) -> "Medico":
+        """Reconstruye un Medico persistido en BD sin re-ejecutar validaciones de alta."""
+        medico = cls.__new__(cls)
+        medico.id = id
+        medico.nombres = nombres
+        medico.cedula = cedula
+        medico.registro_msp = registro_msp
+        medico.especialidad = especialidad
+        medico.centro_salud = centro_salud
+        medico.plan = PlanTipo(plan)
+        medico.plan_vence_en = plan_vence_en
+        medico.pausa_silencio_seg = pausa_silencio_seg
+        medico.onboarding_completo = onboarding_completo
+        medico.creado_en = creado_en
+        return medico
+
     def actualizar_perfil(
         self,
         *,

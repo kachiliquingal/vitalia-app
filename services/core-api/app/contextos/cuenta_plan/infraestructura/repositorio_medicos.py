@@ -11,7 +11,7 @@ from app.contextos.cuenta_plan.infraestructura.modelos import MedicoORM
 
 
 def _a_dominio(modelo: MedicoORM) -> Medico:
-    return Medico(
+    return Medico.reconstruir(
         id=MedicoId(modelo.id),
         nombres=modelo.nombres,
         cedula=modelo.cedula,
