@@ -216,7 +216,9 @@ class Paciente:
         nuevo_sexo = SexoTipo(sexo)
         nuevo_idioma = IdiomaTipo(idioma)
         nuevo_peso = _validar_decimal_positivo(peso_kg, campo="peso_kg", maximo=PESO_MAXIMO_KG)
-        nueva_talla = _validar_decimal_positivo(talla_m, campo="talla_m", minimo=TALLA_MINIMA_M, maximo=TALLA_MAXIMA_M)
+        nueva_talla = _validar_decimal_positivo(
+            talla_m, campo="talla_m", minimo=TALLA_MINIMA_M, maximo=TALLA_MAXIMA_M
+        )
 
         self.nombres = nuevos_nombres
         self.cedula = nueva_cedula
@@ -226,6 +228,4 @@ class Paciente:
         self.telefono_emergencia = _limpiar_texto_opcional(telefono_emergencia)
         self.grupo_sanguineo = _limpiar_texto_opcional(grupo_sanguineo)
         self.peso_kg = nuevo_peso
-        self.talla_m = _validar_decimal_positivo(
-            self.talla_m, campo="talla_m", minimo=TALLA_MINIMA_M, maximo=TALLA_MAXIMA_M
-        )
+        self.talla_m = nueva_talla
