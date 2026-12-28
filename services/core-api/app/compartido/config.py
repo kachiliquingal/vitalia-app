@@ -13,6 +13,7 @@ class Configuracion(BaseSettings):
     env: str = "development"
     database_url: str = "postgresql+psycopg://postgres:postgres@127.0.0.1:54322/postgres"
     supabase_url: str = "http://127.0.0.1:54321"
+    supabase_anon_key: str = ""
     supabase_jwt_secret: str = ""
     cors_origins: str = "*"
 

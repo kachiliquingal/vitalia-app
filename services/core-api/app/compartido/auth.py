@@ -15,7 +15,17 @@ from app.compartido.config import Configuracion, obtener_configuracion
 from app.compartido.errores import NoAutorizadoError
 from app.compartido.errores_http import respuesta_error
 
-RUTAS_PUBLICAS = frozenset({"/health", "/docs", "/redoc", "/openapi.json"})
+RUTAS_PUBLICAS = frozenset(
+    {
+        "/health",
+        "/docs",
+        "/redoc",
+        "/openapi.json",
+        "/auth/registro",
+        "/auth/login",
+        "/auth/recuperar",
+    }
+)
 ALGORITMOS_HMAC = ["HS256"]
 ALGORITMOS_JWKS = ["ES256", "RS256"]
 AUDIENCIA_PERMITIDA = "authenticated"
