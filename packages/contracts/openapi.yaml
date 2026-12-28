@@ -1,0 +1,145 @@
+openapi: 3.1.0
+info:
+  title: VITALIA+ · API de core-api
+  version: 0.1.0
+  description: |
+    Contrato entre la app, los servicios y core-api.
+
+    Por ahora solo define el formato de las lecturas de signos vitales (PF-41).
+    Las rutas y el resto de los esquemas se agregan en PF-31. Regla del equipo
+    (GEN-08): el contrato no se cambia sin acuerdo de todos.
+servers:
+  - url: http://localhost:8000
+    description: core-api en local
+paths: {}
+components:
+  schemas:
+    OrigenLectura:
+      type: string
+      description: De dónde viene la lectura. Mismos valores que el enum `origen_lectura` de Supabase.
+      enum: [simulado, sensor, manual]
+
+    EstadoEquipo:
+      type: object
+      description: Estado de un equipo médico en el momento de la lectura.
+      additionalProperties: false
+      required: [id, tipo, nombre, bateria_pct, conectado]
+      properties:
+        id:
+          type: string
+          description: Identificador del equipo.
+          examples: [sim-termometro-01]
+        tipo:
+          type: string
+          enum: [termometro, oximetro, tensiometro]
+        nombre:
+          type: string
+          examples: [Termómetro]
+        bateria_pct:
+          type: integer
+          minimum: 0
+          maximum: 100
+        conectado:
+          type: boolean
+          description: Si es false, los valores que mide ese equipo van en null.
+
+    LecturaSignosVitales:
+      type: object
+      description: |
+        Una medición de signos vitales. Los nombres y los límites son los de la tabla
+        `signos_vitales` de Supabase (PF-25), y el dominio de core-api (PF-40) los valida igual:
+
+        - Cada signo vital es opcional (un equipo puede estar desconectado), pero debe venir al menos uno.
+        - `temperatura_c` se guarda con 1 decimal y `peso_kg` con 2; core-api redondea antes de validar.
+        - La sistólica debe ser mayor que la diastólica.
+        - Las alertas no viajan en la lectura: las calcula core-api al registrarla.
+      additionalProperties: false
+      required: [medida_en, origen]
+      properties:
+        medida_en:
+          type: string
+          format: date-time
+          description: Fecha y hora de la medición en ISO 8601, con zona horaria (UTC con `Z`).
+          examples: ['2026-12-23T19:30:00Z']
+        origen:
+          $ref: '#/components/schemas/OrigenLectura'
+        temperatura_c:
+          type: [number, 'null']
+          minimum: 30.0
+          maximum: 45.0
+          description: Temperatura en °C, con 1 decimal (numeric(4,1)).
+        spo2_pct:
+          type: [integer, 'null']
+          minimum: 0
+          maximum: 100
+          description: Saturación de oxígeno en %.
+        sistolica_mmhg:
+          type: [integer, 'null']
+          minimum: 40
+          maximum: 300
+          description: Presión sistólica en mmHg.
+        diastolica_mmhg:
+          type: [integer, 'null']
+          minimum: 20
+          maximum: 200
+          description: Presión diastólica en mmHg.
+        frecuencia_cardiaca_lpm:
+          type: [integer, 'null']
+          minimum: 20
+          maximum: 250
+          description: Pulso en latidos por minuto.
+        peso_kg:
+          type: [number, 'null']
+          exclusiveMinimum: 0
+          exclusiveMaximum: 500
+          description: Peso en kg, con 2 decimales (numeric(5,2)). Solo en el ingreso manual.
+        escenario:
+          type: string
+          enum: [normal, fiebre, spo2-baja, desconectado]
+          description: Solo lo envía el simulador IoT, para la demo. No se guarda en la base de datos.
+        equipos:
+          type: array
+          description: Estado de los equipos que tomaron la lectura. No se guarda en `signos_vitales`.
+          items:
+            $ref: '#/components/schemas/EstadoEquipo'
+      examples:
+        - medida_en: '2026-12-23T19:30:00Z'
+          origen: simulado
+          temperatura_c: 38.4
+          spo2_pct: 96
+          sistolica_mmhg: 118
+          diastolica_mmhg: 76
+          frecuencia_cardiaca_lpm: 92
+          escenario: fiebre
+          equipos:
+            - id: sim-termometro-01
+              tipo: termometro
+              nombre: Termómetro
+              bateria_pct: 100
+              conectado: true
+            - id: sim-oximetro-01
+              tipo: oximetro
+              nombre: Oxímetro
+              bateria_pct: 100
+              conectado: true
+            - id: sim-tensiometro-01
+              tipo: tensiometro
+              nombre: Tensiómetro
+              bateria_pct: 100
+              conectado: true
+        - medida_en: '2026-12-23T19:35:00Z'
+          origen: manual
+          temperatura_c: 36.8
+          sistolica_mmhg: 116
+          diastolica_mmhg: 71
+          peso_kg: 62.5
+
+    CodigoAlerta:
+      type: string
+      description: Código de una alerta de signos vitales (columna `alertas` de `signos_vitales`).
+      enum: [fiebre, spo2_baja, presion_alta]
+
+    SeveridadAlerta:
+      type: string
+      description: Mismos valores que el enum `severidad_tipo` de Supabase que usa el dominio.
+      enum: [moderada, grave]
