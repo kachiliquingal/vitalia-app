@@ -1,12 +1,13 @@
 """Esquemas Pydantic de entrada y salida para Auth y perfil del médico."""
 
-from datetime import datetime
+from datetime import date, datetime
 from uuid import UUID
 
 from pydantic import BaseModel, Field
 
 from app.contextos.cuenta_plan.dominio.medico import Medico
 from app.contextos.cuenta_plan.dominio.puertos import SesionAuth
+from app.contextos.cuenta_plan.dominio.cuota import CuotaDiaria
 
 
 class CredencialesRequest(BaseModel):
@@ -89,4 +90,29 @@ class MedicoResponse(BaseModel):
             pausa_silencio_seg=medico.pausa_silencio_seg,
             onboarding_completo=medico.onboarding_completo,
             creado_en=medico.creado_en,
+        )
+
+class CuotaDiariaResponse(BaseModel):
+    """Estado de cuota diaria del médico en zona horaria America/Guayaquil."""
+
+    fecha: date
+    plan: str
+    consultas_completadas: int
+    limite_diario: int | None = None
+    consultas_restantes: int | None = None
+    premio_otorgado: bool
+    bloqueada: bool
+    se_reinicia_en: datetime
+
+    @classmethod
+    def desde_dominio(cls, cuota: CuotaDiaria) -> "CuotaDiariaResponse":
+        return cls(
+            fecha=cuota.fecha,
+            plan=cuota.plan.value,
+            consultas_completadas=cuota.consultas_completadas,
+            limite_diario=cuota.limite_diario,
+            consultas_restantes=cuota.consultas_restantes,
+            premio_otorgado=cuota.premio_otorgado,
+            bloqueada=cuota.bloqueada,
+            se_reinicia_en=cuota.se_reinicia_en,
         )
