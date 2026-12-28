@@ -68,3 +68,17 @@ def test_actualizar_perfil_conserva_plan_y_actualiza_pausa() -> None:
     assert medico.registro_msp == "MSP-2026-099"
     assert medico.pausa_silencio_seg == 5
     assert medico.onboarding_completo is True
+
+
+def test_reconstruir_permite_cargar_datos_legados_sin_bloquear_lectura() -> None:
+    medico = Medico.reconstruir(
+        id=MedicoId(uuid4()),
+        nombres="Dra. María Elena Quishpe",
+        cedula="1718293041",
+        registro_msp="MSP-2026-001",
+        especialidad="Medicina Familiar",
+        centro_salud="Centro de Salud Cayambe",
+    )
+
+    assert medico.cedula == "1718293041"
+    assert medico.plan == PlanTipo.ESENCIAL
