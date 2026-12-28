@@ -1,4 +1,4 @@
-"""Entidad Antecedente (alergias, enfermedades crónicas y medicación habitual)."""
+"""Entidad Antecedente (alergias, enfermedades crónicas, medicación, quirúrgicos)."""
 
 from dataclasses import dataclass
 from datetime import datetime
@@ -10,22 +10,33 @@ from app.compartido.ids import MedicoId, PacienteId
 
 
 class TipoAntecedente(StrEnum):
-    """Categorías clínicas de antecedentes del paciente."""
+    """Valores permitidos del enum public.tipo_antecedente."""
 
     ALERGIA = "alergia"
     ENFERMEDAD_CRONICA = "enfermedad_cronica"
     MEDICACION_HABITUAL = "medicacion_habitual"
+    QUIRURGICO = "quirurgico"
+    OTRO = "otro"
+
+
+class SeveridadAntecedente(StrEnum):
+    """Valores permitidos del enum public.severidad_tipo."""
+
+    LEVE = "leve"
+    MODERADA = "moderada"
+    GRAVE = "grave"
 
 
 @dataclass
 class Antecedente:
-    """Registro individual de alergia, enfermedad crónica o medicación habitual."""
+    """Registro individual de antecedente clínico de un paciente."""
 
     id: UUID
     paciente_id: PacienteId
     medico_id: MedicoId
     tipo: TipoAntecedente
     descripcion: str
+    severidad: SeveridadAntecedente | None = None
     activo: bool = True
     creado_en: datetime | None = None
 
@@ -37,6 +48,8 @@ class Antecedente:
                 codigo="antecedente_invalido",
             )
         self.descripcion = self.descripcion.strip()
+        if self.severidad is not None:
+            self.severidad = SeveridadAntecedente(self.severidad)
         if not isinstance(self.activo, bool):
             raise ReglaNegocioError(
                 "El campo 'activo' del antecedente debe ser booleano.",

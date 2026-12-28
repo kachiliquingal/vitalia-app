@@ -1,10 +1,10 @@
 """Entidad raíz Paciente y reglas de dominio de Pacientes y Agenda."""
 
+import math
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import ROUND_HALF_UP, Decimal
 from enum import StrEnum
-import math
 
 from app.compartido.errores import ReglaNegocioError
 from app.compartido.ids import MedicoId, PacienteId
@@ -12,7 +12,8 @@ from app.compartido.validaciones import validar_cedula_ecuatoriana
 
 DOS_DECIMALES = Decimal("0.01")
 PESO_MAXIMO_KG = 500.0
-TALLA_MAXIMA_M = 3.0
+TALLA_MINIMA_M = 0.30
+TALLA_MAXIMA_M = 2.60
 
 
 class SexoTipo(StrEnum):
@@ -51,6 +52,7 @@ def _validar_decimal_positivo(
     valor: float | int | Decimal | None,
     *,
     campo: str,
+    minimo: float = 0.0,
     maximo: float,
 ) -> float | None:
     if valor is None:
@@ -67,9 +69,9 @@ def _validar_decimal_positivo(
             codigo=f"{campo}_invalido",
         )
     redondeado = float(Decimal(str(valor)).quantize(DOS_DECIMALES, rounding=ROUND_HALF_UP))
-    if not (0 < redondeado < maximo):
+    if not (minimo < redondeado < maximo):
         raise ReglaNegocioError(
-            f"El campo '{campo}' debe ser mayor que 0 y menor que {maximo}.",
+            f"El campo '{campo}' debe ser mayor que {minimo} y menor que {maximo}.",
             codigo=f"{campo}_invalido",
         )
     return redondeado
@@ -139,7 +141,7 @@ class Paciente:
             self.peso_kg, campo="peso_kg", maximo=PESO_MAXIMO_KG
         )
         self.talla_m = _validar_decimal_positivo(
-            self.talla_m, campo="talla_m", maximo=TALLA_MAXIMA_M
+            self.talla_m, campo="talla_m", minimo=TALLA_MINIMA_M, maximo=TALLA_MAXIMA_M
         )
         self.consentimiento_audio, self.consentimiento_audio_en = _validar_consentimiento(
             self.consentimiento_audio, self.consentimiento_audio_en
@@ -214,7 +216,7 @@ class Paciente:
         nuevo_sexo = SexoTipo(sexo)
         nuevo_idioma = IdiomaTipo(idioma)
         nuevo_peso = _validar_decimal_positivo(peso_kg, campo="peso_kg", maximo=PESO_MAXIMO_KG)
-        nueva_talla = _validar_decimal_positivo(talla_m, campo="talla_m", maximo=TALLA_MAXIMA_M)
+        nueva_talla = _validar_decimal_positivo(talla_m, campo="talla_m", minimo=TALLA_MINIMA_M, maximo=TALLA_MAXIMA_M)
 
         self.nombres = nuevos_nombres
         self.cedula = nueva_cedula
@@ -224,4 +226,6 @@ class Paciente:
         self.telefono_emergencia = _limpiar_texto_opcional(telefono_emergencia)
         self.grupo_sanguineo = _limpiar_texto_opcional(grupo_sanguineo)
         self.peso_kg = nuevo_peso
-        self.talla_m = nueva_talla
+        self.talla_m = _validar_decimal_positivo(
+            self.talla_m, campo="talla_m", minimo=TALLA_MINIMA_M, maximo=TALLA_MAXIMA_M
+        )
