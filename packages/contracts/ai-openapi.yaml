@@ -1,0 +1,812 @@
+openapi: 3.1.0
+info:
+  title: VITALIA+ · Contrato interno core-api y ai
+  version: 0.1.0
+  summary: Contrato JSON interno del contexto Asistencia Kinti entre core-api y services/ai.
+  description: >-
+    Especificación HTTP interna entre services/core-api y services/ai (PF-46, ADR-0002 y ADR-0003).
+    La app móvil nunca consume este servicio directamente. El Audio Temporal se intercambia solo
+    mediante su referencia en Redis sin persistencia en disco ni en Supabase.
+servers:
+  - url: http://ai:8001
+    description: Red interna de Docker Compose
+  - url: http://localhost:8001
+    description: Ejecución local en desarrollo
+tags:
+  - name: plataforma
+    description: Verificación de disponibilidad del microservicio.
+  - name: asistencia-kinti
+    description: Transcripción, traducción Plan B, voz Kichwa y Borrador de Resumen.
+paths:
+  /health:
+    get:
+      tags: [plataforma]
+      summary: Comprobar estado del servicio de IA
+      operationId: comprobarSaludAi
+      responses:
+        '200':
+          description: Servicio operativo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaSalud'
+              example:
+                estado: ok
+                servicio: ai
+        '503':
+          description: Servicio en arranque o no disponible.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaError'
+              example:
+                error:
+                  codigo: servicio_no_disponible
+                  mensaje: El servicio de IA aún no está listo para recibir peticiones.
+                  detalle: null
+
+  /transcribir:
+    post:
+      tags: [asistencia-kinti]
+      summary: Transcribir Audio Temporal desde Redis (Faster-Whisper)
+      description: >-
+        Lee en memoria RAM los bytes del Audio Temporal guardado por core-api en Redis y devuelve
+        el texto transcrito en español (PF-54 y PF-55). Atiende tanto Turnos de una Sesión de
+        Escucha como el dictado clínico de receta o datos de paciente. En Sprint 1 el ASR en
+        Kichwa (PF-56) permanece bloqueado según ADR-0003.
+      operationId: transcribirAudioTemporal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PeticionTranscribir'
+            examples:
+              turno_consulta:
+                summary: Turno del Médico en Sesión de Escucha
+                value:
+                  audio_ref: audio:turno:7c9e6679-7425-40de-944b-e07fc1f90ae7:3fa85f64-5717-4562-b3fc-2c963f66afa6
+                  formato_audio: wav
+                  idioma: espanol
+                  contexto: turno
+              dictado_receta:
+                summary: Dictado por voz desde POST /dictado en core-api
+                value:
+                  audio_ref: audio:dictado:9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d:1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed
+                  formato_audio: m4a
+                  idioma: espanol
+                  contexto: dictado
+      responses:
+        '200':
+          description: Audio Temporal transcrito en memoria sin persistencia en disco.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaTranscribir'
+              example:
+                texto: Paciente refiere dolor de cabeza y fiebre desde ayer por la noche.
+                idioma: espanol
+                duracion_ms: 4120
+                modelo: faster-whisper-small
+        '404':
+          description: La clave de Audio Temporal no existe o su TTL expiró en Redis.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaError'
+              example:
+                error:
+                  codigo: audio_temporal_no_encontrado
+                  mensaje: El Audio Temporal indicado no existe o expiró en Redis.
+                  detalle: null
+        '422':
+          description: Referencia mal formada, formato inválido o bytes de audio vacíos.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaError'
+              examples:
+                referencia_invalida:
+                  summary: Formato inválido en audio_ref
+                  value:
+                    error:
+                      codigo: validacion_invalida
+                      mensaje: Los datos enviados no cumplen con el formato esperado.
+                      detalle:
+                        campo: audio_ref
+                audio_vacio:
+                  summary: Bytes vacíos o audio corrupto en Redis
+                  value:
+                    error:
+                      codigo: audio_temporal_invalido
+                      mensaje: El contenido del Audio Temporal está vacío o no pudo decodificarse.
+                      detalle: null
+        '501':
+          description: Reconocimiento de voz en Kichwa bloqueado en Sprint 1 (PF-56, ADR-0003).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaError'
+              example:
+                error:
+                  codigo: asr_kichwa_bloqueado_sprint1
+                  mensaje: El reconocimiento de voz en Kichwa está bloqueado en Sprint 1 según ADR-0003.
+                  detalle: null
+        '503':
+          description: Modelo Faster-Whisper o conexión a Redis no disponible.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaError'
+              example:
+                error:
+                  codigo: modelo_no_disponible
+                  mensaje: El modelo local de transcripción o Redis no está disponible.
+                  detalle: null
+
+  /traducir:
+    post:
+      tags: [asistencia-kinti]
+      summary: Traducir texto clínico entre español y Kichwa (Plan B + respaldo Gemini)
+      description: >-
+        Traduce entre español y Kichwa ecuatoriano siguiendo ADR-0003 (PF-57 y PF-58). Primero
+        intenta emparejar la intención en modo manos libres con el catálogo cerrado de 40–60
+        frases clínicas validadas. Si no hay coincidencia y solo_catalogo es false, anonimiza
+        obligatoriamente nombre, cédula y teléfono (AJ-04) y traduce con Gemini guiado por el
+        mini-glosario clínico JSON (Few-Shot).
+      operationId: traducirTextoClinico
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PeticionTraducir'
+            examples:
+              plan_b_manos_libres:
+                summary: Frase clínica cubierta por el catálogo Plan B
+                value:
+                  texto: ¿Desde cuándo tiene dolor y fiebre?
+                  idioma_origen: espanol
+                  idioma_destino: kichwa
+                  solo_catalogo: false
+              respaldo_fuera_catalogo:
+                summary: Indicación de posología con anonimización previa a Gemini
+                value:
+                  texto: Señora María Quishpe, tome paracetamol de 500 mg cada 8 horas por 3 días.
+                  idioma_origen: espanol
+                  idioma_destino: kichwa
+                  solo_catalogo: false
+                  identificadores_paciente:
+                    nombres: María Quishpe
+                    cedula: '1712345678'
+                    telefono: '0991234567'
+      responses:
+        '200':
+          description: Texto traducido indicando si provino del catálogo Plan B o del respaldo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaTraducir'
+              examples:
+                desde_catalogo_plan_b:
+                  summary: Coincidencia exacta o de intención en catálogo Plan B
+                  value:
+                    texto_traducido: Haykapmantatak nanaytapash rupaytapash charinki
+                    idioma_origen: espanol
+                    idioma_destino: kichwa
+                    origen_traduccion: catalogo_plan_b
+                    frase_id: anamnesis_dolor_fiebre_01
+                    texto_anonimizado: true
+                desde_gemini_glosario:
+                  summary: Respaldo controlado con mini-glosario Few-Shot
+                  value:
+                    texto_traducido: Paracetamol 500 mg hanpita sapa pusak pachapi kimsa punllakama upiyay
+                    idioma_origen: espanol
+                    idioma_destino: kichwa
+                    origen_traduccion: gemini_glosario
+                    frase_id: null
+                    texto_anonimizado: true
+        '422':
+          description: Idiomas iguales/no soportados o frase fuera del catálogo cuando solo_catalogo es true.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaError'
+              examples:
+                idiomas_invalidos:
+                  summary: Idioma origen igual al destino
+                  value:
+                    error:
+                      codigo: validacion_invalida
+                      mensaje: El idioma_origen y el idioma_destino deben ser distintos.
+                      detalle: null
+                sin_coincidencia:
+                  summary: Sin coincidencia con solo_catalogo activado
+                  value:
+                    error:
+                      codigo: sin_coincidencia_catalogo
+                      mensaje: La frase no coincide con el catálogo validado del Plan B.
+                      detalle: null
+        '503':
+          description: Proveedor Gemini no disponible para frases fuera de catálogo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaError'
+              example:
+                error:
+                  codigo: proveedor_ia_no_disponible
+                  mensaje: El servicio de traducción de respaldo no está disponible.
+                  detalle: null
+        '504':
+          description: Tiempo de espera agotado al consultar el proveedor externo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaError'
+              example:
+                error:
+                  codigo: proveedor_ia_timeout
+                  mensaje: Se agotó el tiempo de espera al traducir fuera del catálogo.
+                  detalle: null
+
+  /frases:
+    get:
+      tags: [asistencia-kinti]
+      summary: Consultar catálogo validado de frases clínicas ES-Kichwa (Plan B)
+      description: >-
+        Devuelve el banco cerrado de 40 a 60 frases clínicas validadas en español y Kichwa
+        ecuatoriano (PF-58, AJ-05). Funciona en memoria sin requerir modelos cargados.
+      operationId: listarFrasesClinicasPlanB
+      parameters:
+        - name: categoria
+          in: query
+          required: false
+          description: Filtra las frases por etapa clínica de la Consulta.
+          schema:
+            $ref: '#/components/schemas/CategoriaFrasePlanB'
+          example: anamnesis
+      responses:
+        '200':
+          description: Listado de frases clínicas validadas.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaCatalogoFrases'
+              example:
+                total: 1
+                frases:
+                  - id: anamnesis_dolor_fiebre_01
+                    categoria: anamnesis
+                    texto_espanol: ¿Desde cuándo tiene dolor y fiebre?
+                    texto_kichwa: Haykapmantatak nanaytapash rupaytapash charinki
+        '422':
+          description: Categoría de filtro no reconocida.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaError'
+              example:
+                error:
+                  codigo: validacion_invalida
+                  mensaje: La categoría solicitada no es válida.
+                  detalle:
+                    campo: categoria
+
+  /voz:
+    post:
+      tags: [asistencia-kinti]
+      summary: Sintetizar voz en Kichwa en memoria (Meta MMS-TTS)
+      description: >-
+        Genera audio WAV PCM 16 kHz mono en memoria RAM únicamente para textos en Kichwa usando
+        Meta MMS-TTS (facebook/mms-tts-quw, opción qvz) y aplicando la normalización ortográfica
+        obligatoria w -> hu definida en ADR-0003 (PF-59). La voz en español se reproduce en la app
+        móvil con expo-speech y se rechaza en este endpoint.
+      operationId: sintetizarVozKichwa
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PeticionVoz'
+            example:
+              texto: Kay hanpita sapa pusak pachapi mikushkamanta washa upiyay
+              idioma: kichwa
+      responses:
+        '200':
+          description: Audio sintetizado en memoria codificado en Base64 sin escritura en disco.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaVoz'
+              example:
+                audio_base64: UklGRiQAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQAAAAA=
+                formato_audio: wav
+                frecuencia_hz: 16000
+                duracion_ms: 2350
+                idioma: kichwa
+                texto_normalizado: Kay hanpita sapa pusak pachapi mikushkamanta huasha upiyay
+                modelo: facebook/mms-tts-quw
+        '422':
+          description: Idioma distinto de Kichwa o texto vacío.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaError'
+              examples:
+                idioma_espanol_rechazado:
+                  summary: Español rechazado porque se reproduce con expo-speech
+                  value:
+                    error:
+                      codigo: idioma_voz_no_soportado
+                      mensaje: La síntesis en services/ai solo soporta kichwa; español usa expo-speech en el móvil.
+                      detalle:
+                        idioma_recibido: espanol
+                texto_vacio:
+                  summary: Texto vacío o fuera de rango
+                  value:
+                    error:
+                      codigo: validacion_invalida
+                      mensaje: Los datos enviados no cumplen con el formato esperado.
+                      detalle:
+                        campo: texto
+        '503':
+          description: Modelo local MMS-TTS no disponible en el volumen /models.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaError'
+              example:
+                error:
+                  codigo: modelo_no_disponible
+                  mensaje: El modelo local MMS-TTS de Kichwa no está disponible.
+                  detalle: null
+
+  /resumen:
+    post:
+      tags: [asistencia-kinti]
+      summary: Generar Borrador de Resumen clínico previa anonimización LOPDP
+      description: >-
+        Anonimiza obligatoriamente nombre, cédula y teléfono del Paciente (AJ-04, PF-60) y genera
+        un Borrador de Resumen estructurado con Gemini (PF-61) listo para revisión y Validación
+        Médica en Atención Clínica. Nunca persiste datos ni toma decisiones diagnósticas definitivas.
+      operationId: generarBorradorResumen
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PeticionResumen'
+            example:
+              idioma_entrega: kichwa
+              identificadores_paciente:
+                nombres: María Quishpe
+                cedula: '1712345678'
+                telefono: '0991234567'
+              signos_vitales:
+                temperatura_c: 38.2
+                spo2_pct: 96
+                sistolica_mmhg: 118
+                diastolica_mmhg: 76
+                frecuencia_cardiaca_lpm: 88
+              turnos:
+                - orden: 1
+                  hablante: medico
+                  idioma: espanol
+                  texto: Señora María Quishpe, ¿desde cuándo tiene dolor de cabeza y fiebre?
+                - orden: 2
+                  hablante: medico
+                  idioma: espanol
+                  texto: Presenta faringitis aguda, indico paracetamol 500 mg vía oral cada 8 horas por 3 días y abundantes líquidos.
+      responses:
+        '200':
+          description: Borrador de Resumen generado sin almacenar información clínica en services/ai.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaBorradorResumen'
+              example:
+                es_borrador: true
+                texto_anonimizado: true
+                motivo_sintomas: Cefalea y alza térmica de inicio nocturno.
+                diagnostico_sugerido: Faringitis aguda
+                diagnostico_cie10_sugerido: J02.9
+                indicaciones: Reposo relativo e hidratación oral abundante.
+                receta_borrador:
+                  - medicamento: Paracetamol
+                    concentracion: 500 mg
+                    via: oral
+                    frecuencia: cada 8 horas
+                    duracion: 3 días
+                    indicacion: Tomar después de los alimentos si persiste fiebre o dolor.
+                idioma_entrega: kichwa
+                entrega_texto: Paracetamol 500 mg hanpita sapa pusak pachapi kimsa punllakama upiyay, yakutapash achkata upiyay.
+                modelo: gemini-3.5-flash-lite
+        '422':
+          description: Lista de turnos vacía o campos con formato inválido.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaError'
+              example:
+                error:
+                  codigo: validacion_invalida
+                  mensaje: Se requiere al menos un Turno para generar el Borrador de Resumen.
+                  detalle:
+                    campo: turnos
+        '503':
+          description: Cliente de Gemini sin configuración o temporalmente no disponible.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaError'
+              example:
+                error:
+                  codigo: proveedor_ia_no_disponible
+                  mensaje: El generador de Borrador de Resumen no está disponible en este momento.
+                  detalle: null
+        '504':
+          description: Tiempo de espera agotado al solicitar el Borrador de Resumen a Gemini.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaError'
+              example:
+                error:
+                  codigo: proveedor_ia_timeout
+                  mensaje: Se agotó el tiempo de espera al generar el Borrador de Resumen.
+                  detalle: null
+
+components:
+  schemas:
+    AudioTemporalRef:
+      type: string
+      pattern: '^audio:(turno|dictado):[0-9a-fA-F-]{36}:[0-9a-fA-F-]{36}$'
+      description: >-
+        Clave del Audio Temporal en Redis con formato audio:{contexto}:{origen_id}:{fragmento_id}.
+        En contexto turno, origen_id corresponde a consulta_id; en contexto dictado, a medico_id.
+        No contiene datos personales, expira por TTL y nunca se persiste en disco.
+      example: audio:turno:7c9e6679-7425-40de-944b-e07fc1f90ae7:3fa85f64-5717-4562-b3fc-2c963f66afa6
+
+    IdiomaKinti:
+      type: string
+      enum: [espanol, kichwa]
+      description: Idiomas soportados por el contexto Asistencia Kinti en P0.
+
+    IdiomaVozKinti:
+      type: string
+      enum: [kichwa]
+      description: Único idioma sintetizado por services/ai (español usa expo-speech en el móvil).
+
+    FormatoAudioTemporal:
+      type: string
+      enum: [wav, m4a, webm]
+      default: wav
+      description: Contenedor de audio almacenado temporalmente en Redis.
+
+    ContextoTranscripcion:
+      type: string
+      enum: [turno, dictado]
+      default: turno
+      description: Origen de la transcripción dentro de core-api.
+
+    HablanteTurno:
+      type: string
+      enum: [medico, paciente, kinti]
+      description: Hablante del Turno alineado con hablante_tipo de Supabase.
+
+    OrigenTraduccion:
+      type: string
+      enum: [catalogo_plan_b, gemini_glosario]
+      description: Fuente empleada para resolver la traducción según ADR-0003.
+
+    CategoriaFrasePlanB:
+      type: string
+      enum: [saludo, anamnesis, examen_fisico, indicaciones, entrega_hablada]
+      description: Categoría clínica del catálogo cerrado de frases Plan B (PF-58).
+
+    IdentificadoresPaciente:
+      type: object
+      additionalProperties: false
+      description: >-
+        Datos identificables conocidos por core-api para garantizar su enmascaramiento exacto en
+        memoria (AJ-04) además de los patrones automáticos de cédula, teléfono y nombres antes de
+        invocar Gemini. Nunca se registran en logs.
+      properties:
+        nombres:
+          type: [string, 'null']
+        cedula:
+          type: [string, 'null']
+        telefono:
+          type: [string, 'null']
+
+    RespuestaSalud:
+      type: object
+      additionalProperties: false
+      required: [estado, servicio]
+      properties:
+        estado:
+          type: string
+          enum: [ok]
+        servicio:
+          type: string
+          enum: [ai]
+
+    PeticionTranscribir:
+      type: object
+      additionalProperties: false
+      required: [audio_ref]
+      properties:
+        audio_ref:
+          $ref: '#/components/schemas/AudioTemporalRef'
+        formato_audio:
+          $ref: '#/components/schemas/FormatoAudioTemporal'
+        idioma:
+          $ref: '#/components/schemas/IdiomaKinti'
+          default: espanol
+        contexto:
+          $ref: '#/components/schemas/ContextoTranscripcion'
+
+    RespuestaTranscribir:
+      type: object
+      additionalProperties: false
+      required: [texto, idioma, duracion_ms, modelo]
+      properties:
+        texto:
+          type: string
+        idioma:
+          $ref: '#/components/schemas/IdiomaKinti'
+        duracion_ms:
+          type: integer
+          minimum: 0
+        modelo:
+          type: string
+
+    PeticionTraducir:
+      type: object
+      additionalProperties: false
+      required: [texto, idioma_origen, idioma_destino]
+      properties:
+        texto:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        idioma_origen:
+          $ref: '#/components/schemas/IdiomaKinti'
+        idioma_destino:
+          $ref: '#/components/schemas/IdiomaKinti'
+        solo_catalogo:
+          type: boolean
+          default: false
+        identificadores_paciente:
+          anyOf:
+            - $ref: '#/components/schemas/IdentificadoresPaciente'
+            - type: 'null'
+
+    RespuestaTraducir:
+      type: object
+      additionalProperties: false
+      required:
+        - texto_traducido
+        - idioma_origen
+        - idioma_destino
+        - origen_traduccion
+        - frase_id
+        - texto_anonimizado
+      properties:
+        texto_traducido:
+          type: string
+        idioma_origen:
+          $ref: '#/components/schemas/IdiomaKinti'
+        idioma_destino:
+          $ref: '#/components/schemas/IdiomaKinti'
+        origen_traduccion:
+          $ref: '#/components/schemas/OrigenTraduccion'
+        frase_id:
+          type: [string, 'null']
+        texto_anonimizado:
+          type: boolean
+
+    FraseClinicaPlanB:
+      type: object
+      additionalProperties: false
+      required: [id, categoria, texto_espanol, texto_kichwa]
+      properties:
+        id:
+          type: string
+        categoria:
+          $ref: '#/components/schemas/CategoriaFrasePlanB'
+        texto_espanol:
+          type: string
+        texto_kichwa:
+          type: string
+
+    RespuestaCatalogoFrases:
+      type: object
+      additionalProperties: false
+      required: [total, frases]
+      properties:
+        total:
+          type: integer
+          minimum: 0
+        frases:
+          type: array
+          items:
+            $ref: '#/components/schemas/FraseClinicaPlanB'
+
+    PeticionVoz:
+      type: object
+      additionalProperties: false
+      required: [texto, idioma]
+      properties:
+        texto:
+          type: string
+          minLength: 1
+          maxLength: 1000
+        idioma:
+          $ref: '#/components/schemas/IdiomaVozKinti'
+
+    RespuestaVoz:
+      type: object
+      additionalProperties: false
+      required:
+        - audio_base64
+        - formato_audio
+        - frecuencia_hz
+        - duracion_ms
+        - idioma
+        - texto_normalizado
+        - modelo
+      properties:
+        audio_base64:
+          type: string
+          description: Bytes WAV PCM 16 kHz mono codificados en Base64.
+        formato_audio:
+          type: string
+          enum: [wav]
+        frecuencia_hz:
+          type: integer
+          enum: [16000]
+        duracion_ms:
+          type: integer
+          minimum: 0
+        idioma:
+          $ref: '#/components/schemas/IdiomaVozKinti'
+        texto_normalizado:
+          type: string
+          description: Texto Kichwa tras aplicar normalización ortográfica w -> hu para MMS-TTS.
+        modelo:
+          type: string
+
+    TurnoEntradaResumen:
+      type: object
+      additionalProperties: false
+      required: [orden, hablante, idioma, texto]
+      properties:
+        orden:
+          type: integer
+          minimum: 1
+        hablante:
+          $ref: '#/components/schemas/HablanteTurno'
+        idioma:
+          $ref: '#/components/schemas/IdiomaKinti'
+        texto:
+          type: string
+          minLength: 1
+
+    SignosVitalesContexto:
+      type: object
+      additionalProperties: false
+      properties:
+        temperatura_c:
+          type: [number, 'null']
+        spo2_pct:
+          type: [integer, 'null']
+        sistolica_mmhg:
+          type: [integer, 'null']
+        diastolica_mmhg:
+          type: [integer, 'null']
+        frecuencia_cardiaca_lpm:
+          type: [integer, 'null']
+        peso_kg:
+          type: [number, 'null']
+
+    PeticionResumen:
+      type: object
+      additionalProperties: false
+      required: [turnos, idioma_entrega]
+      properties:
+        turnos:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/TurnoEntradaResumen'
+        idioma_entrega:
+          $ref: '#/components/schemas/IdiomaKinti'
+          default: espanol
+        signos_vitales:
+          anyOf:
+            - $ref: '#/components/schemas/SignosVitalesContexto'
+            - type: 'null'
+        identificadores_paciente:
+          anyOf:
+            - $ref: '#/components/schemas/IdentificadoresPaciente'
+            - type: 'null'
+
+    ItemRecetaBorrador:
+      type: object
+      additionalProperties: false
+      required: [medicamento, frecuencia, duracion]
+      properties:
+        medicamento:
+          type: string
+        concentracion:
+          type: [string, 'null']
+        via:
+          type: [string, 'null']
+        frecuencia:
+          type: string
+        duracion:
+          type: string
+        indicacion:
+          type: [string, 'null']
+
+    RespuestaBorradorResumen:
+      type: object
+      additionalProperties: false
+      required:
+        - es_borrador
+        - texto_anonimizado
+        - motivo_sintomas
+        - diagnostico_sugerido
+        - diagnostico_cie10_sugerido
+        - indicaciones
+        - receta_borrador
+        - idioma_entrega
+        - entrega_texto
+        - modelo
+      properties:
+        es_borrador:
+          type: boolean
+          const: true
+        texto_anonimizado:
+          type: boolean
+          const: true
+        motivo_sintomas:
+          type: [string, 'null']
+        diagnostico_sugerido:
+          type: [string, 'null']
+        diagnostico_cie10_sugerido:
+          type: [string, 'null']
+        indicaciones:
+          type: [string, 'null']
+        receta_borrador:
+          type: array
+          items:
+            $ref: '#/components/schemas/ItemRecetaBorrador'
+        idioma_entrega:
+          $ref: '#/components/schemas/IdiomaKinti'
+        entrega_texto:
+          type: string
+        modelo:
+          type: string
+
+    DetalleError:
+      type: object
+      additionalProperties: false
+      required: [codigo, mensaje, detalle]
+      properties:
+        codigo:
+          type: string
+        mensaje:
+          type: string
+        detalle:
+          type: [object, array, string, 'null']
+
+    RespuestaError:
+      type: object
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          $ref: '#/components/schemas/DetalleError'
