@@ -33,9 +33,7 @@ class _RepoMedicosMemoria:
         return self._items.get(medico_id)
 
     def existe_cedula(self, cedula: str, excluir_medico_id: MedicoId | None = None) -> bool:
-        return any(
-            m.cedula == cedula and m.id != excluir_medico_id for m in self._items.values()
-        )
+        return any(m.cedula == cedula and m.id != excluir_medico_id for m in self._items.values())
 
     def existe_registro_msp(
         self,
@@ -180,7 +178,9 @@ def test_perfil_medico_rechaza_pausa_invalida_y_duplicados(
     }
     assert client.put("/medicos/me", headers=headers_a, json=base).status_code == 200
 
-    pausa_mala = client.put("/medicos/me", headers=headers_a, json={**base, "pausa_silencio_seg": 4})
+    pausa_mala = client.put(
+        "/medicos/me", headers=headers_a, json={**base, "pausa_silencio_seg": 4}
+    )
     assert pausa_mala.status_code == 422
     assert pausa_mala.json()["error"]["codigo"] == "pausa_silencio_invalida"
 

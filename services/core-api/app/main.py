@@ -6,6 +6,7 @@ desde su capa api a medida que se implementan (BCK-01 y siguientes).
 
 from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
 from app.compartido.auth import (
     MedicoAutenticado,
     MiddlewareAuthSupabase,
