@@ -15,6 +15,7 @@ from app.compartido.auth import (
 from app.compartido.config import obtener_configuracion
 from app.compartido.errores_http import registrar_manejadores_errores
 from app.contextos.cuenta_plan.api.rutas import router_auth, router_medicos
+from app.contextos.pacientes_agenda.api.rutas import router_pacientes
 
 config = obtener_configuracion()
 
@@ -35,6 +36,7 @@ app.add_middleware(MiddlewareAuthSupabase)
 registrar_manejadores_errores(app)
 app.include_router(router_auth)
 app.include_router(router_medicos)
+app.include_router(router_pacientes)
 
 
 @app.get("/health", tags=["plataforma"])
