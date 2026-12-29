@@ -38,15 +38,15 @@ export const VALORES_DICTADO_MEDICAMENTO_SIMULADO: FormularioMedicamento = {
   indicacion: TEXTO_DICTADO_MEDICAMENTO_SIMULADO,
 };
 
-/** Valida los campos obligatorios (*) antes de añadir una Línea de Receta. */
+/**
+ * Valida los campos obligatorios (*) antes de añadir una Línea de Receta.
+ * Alineado con `public.receta_items`: `concentracion` y `via` son opcionales.
+ */
 export function validarFormularioMedicamento(
   datos: FormularioMedicamento,
 ): ResultadoValidacionMedicamento {
   if (!datos.medicamento.trim()) {
     return { valido: false, mensajeError: 'Ingresa el nombre del medicamento.' };
-  }
-  if (!datos.concentracion.trim()) {
-    return { valido: false, mensajeError: 'Ingresa la concentración (ej. 500 mg).' };
   }
   if (!datos.frecuencia.trim()) {
     return { valido: false, mensajeError: 'Ingresa la frecuencia (ej. Cada 8 h).' };

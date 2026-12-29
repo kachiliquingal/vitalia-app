@@ -146,10 +146,10 @@ export function AgregarMedicamentoModal() {
                 />
               </View>
 
-              {/* Concentración * + Vía */}
+              {/* Concentración + Vía */}
               <View className="flex-row gap-3">
                 <View className="flex-1 gap-1.5">
-                  <Text className="text-xs font-medium text-ink-muted">Concentración *</Text>
+                  <Text className="text-xs font-medium text-ink-muted">Concentración</Text>
                   <TextInput
                     value={concentracion}
                     onChangeText={(valor) => {
