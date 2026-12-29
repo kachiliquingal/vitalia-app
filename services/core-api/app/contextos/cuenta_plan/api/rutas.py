@@ -12,11 +12,13 @@ from app.compartido.ids import MedicoId
 from app.contextos.cuenta_plan.api.esquemas import (
     ActualizarPerfilMedicoRequest,
     CredencialesRequest,
+    CuotaDiariaResponse,
     MedicoResponse,
     MensajeResponse,
     RecuperarContrasenaRequest,
     SesionAuthResponse,
 )
+from app.contextos.cuenta_plan.aplicacion.cuota import ServicioCuotaDiaria
 from app.contextos.cuenta_plan.aplicacion.servicios import (
     DatosPerfilMedico,
     ServicioAuth,
@@ -25,12 +27,16 @@ from app.contextos.cuenta_plan.aplicacion.servicios import (
 from app.contextos.cuenta_plan.infraestructura.proveedor_supabase_auth import (
     ProveedorSupabaseAuth,
 )
+from app.contextos.cuenta_plan.infraestructura.repositorio_cuotas import (
+    RepositorioCuotasSQLAlchemy,
+)
 from app.contextos.cuenta_plan.infraestructura.repositorio_medicos import (
     RepositorioMedicosSQLAlchemy,
 )
 
 router_auth = APIRouter(prefix="/auth", tags=["cuenta-plan"])
 router_medicos = APIRouter(prefix="/medicos", tags=["cuenta-plan"])
+router_cuota = APIRouter(prefix="/cuota", tags=["cuenta-plan"])
 
 
 def obtener_servicio_auth() -> ServicioAuth:
@@ -109,3 +115,20 @@ def actualizar_mi_perfil(
     )
     medico = servicio.guardar_perfil(MedicoId(medico_auth.id), datos)
     return MedicoResponse.desde_dominio(medico)
+
+
+def obtener_servicio_cuota(
+    sesion: Annotated[Session, Depends(obtener_sesion)],
+) -> ServicioCuotaDiaria:
+    """Construye ServicioCuotaDiaria con el repositorio SQLAlchemy."""
+    return ServicioCuotaDiaria(RepositorioCuotasSQLAlchemy(sesion))
+
+
+@router_cuota.get("", response_model=CuotaDiariaResponse)
+def obtener_mi_cuota(
+    medico_auth: Annotated[MedicoAutenticado, Depends(obtener_medico_actual)],
+    servicio: Annotated[ServicioCuotaDiaria, Depends(obtener_servicio_cuota)],
+) -> CuotaDiariaResponse:
+    """Devuelve la cuota diaria del médico en zona horaria America/Guayaquil."""
+    cuota = servicio.obtener_cuota(MedicoId(medico_auth.id))
+    return CuotaDiariaResponse.desde_dominio(cuota)
