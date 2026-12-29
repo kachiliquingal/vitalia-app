@@ -5,15 +5,201 @@ info:
   description: |
     Contrato entre la app, los servicios y core-api.
 
-    Por ahora solo define el formato de las lecturas de signos vitales (PF-41).
-    Las rutas y el resto de los esquemas se agregan en PF-31. Regla del equipo
+    Define el formato de las lecturas de signos vitales (PF-41) y las rutas para
+    registrarlas, listarlas y validarlas en la consulta (PF-93). Regla del equipo
     (GEN-08): el contrato no se cambia sin acuerdo de todos.
+
+    Todas las rutas exigen el JWT de Supabase en `Authorization: Bearer <token>`,
+    salvo `/health` y `/auth/*`. Los errores siguen el formato estándar de core-api.
 servers:
   - url: http://localhost:8000
     description: core-api en local
-paths: {}
+security:
+  - bearerAuth: []
+tags:
+  - name: Signos Vitales
+    description: Lecturas del simulador IoT, de sensores o del ingreso manual (contexto Signos Vitales).
+paths:
+  /consultas/{consulta_id}/signos:
+    parameters:
+      - $ref: '#/components/parameters/ConsultaId'
+    post:
+      tags: [Signos Vitales]
+      operationId: registrarLecturaSignos
+      summary: Registrar una lectura de signos vitales en la consulta activa
+      description: |
+        Recibe una lectura del simulador IoT (`origen: simulado`), de un sensor o del
+        ingreso manual. core-api la valida con el dominio de Signos Vitales (PF-40),
+        calcula sus alertas y la guarda pendiente de validación (`validada_en: null`).
+
+        - La consulta debe ser del médico autenticado y estar activa (`en_curso` o `en_dialogo`).
+        - `escenario` y `equipos` se aceptan pero no se guardan.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LecturaSignosVitales'
+      responses:
+        '201':
+          description: Lectura guardada, con las alertas calculadas por core-api.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LecturaSignosRegistrada'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/ConsultaNoEncontrada'
+        '409':
+          $ref: '#/components/responses/ConsultaNoActiva'
+        '422':
+          $ref: '#/components/responses/LecturaInvalida'
+    get:
+      tags: [Signos Vitales]
+      operationId: listarLecturasSignos
+      summary: Listar las lecturas de signos vitales de la consulta
+      description: |
+        Devuelve las lecturas de la consulta del médico autenticado, de la más antigua a la
+        más reciente (`medida_en` ascendente). No exige que la consulta siga activa.
+      parameters:
+        - name: solo_pendientes
+          in: query
+          required: false
+          description: Si es `true`, devuelve solo las lecturas que el médico aún no valida.
+          schema:
+            type: boolean
+            default: false
+      responses:
+        '200':
+          description: Lecturas de la consulta (lista vacía si no hay).
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/LecturaSignosRegistrada'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/ConsultaNoEncontrada'
+  /consultas/{consulta_id}/signos/validar:
+    parameters:
+      - $ref: '#/components/parameters/ConsultaId'
+    post:
+      tags: [Signos Vitales]
+      operationId: validarLecturasSignos
+      summary: Validar las lecturas pendientes de la consulta
+      description: |
+        El médico de la consulta confirma de una vez todas las lecturas pendientes
+        (Validación Médica, paso 1 del cierre). Cada una recibe `validada_en` con la hora
+        de la validación y emite el evento `SignosVitalesValidados`.
+
+        - Solo se validan las lecturas con `validada_en: null`; las ya validadas no cambian.
+        - Si no hay lecturas pendientes, responde 200 con `validadas: 0`.
+        - La consulta debe estar activa (`en_curso` o `en_dialogo`).
+      responses:
+        '200':
+          description: Resultado de la validación.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultadoValidacionSignos'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/ConsultaNoEncontrada'
+        '409':
+          $ref: '#/components/responses/ConsultaNoActiva'
 components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Access token de Supabase Auth, obtenido con `POST /auth/login`.
+
+  parameters:
+    ConsultaId:
+      name: consulta_id
+      in: path
+      required: true
+      description: Id de la consulta.
+      schema:
+        type: string
+        format: uuid
+
+  responses:
+    NoAutorizado:
+      description: Falta el token o no es válido (`no_autorizado`).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              codigo: no_autorizado
+              mensaje: Token de autenticación inválido o ausente.
+              detalle: null
+    ConsultaNoEncontrada:
+      description: La consulta no existe o es de otro médico (`no_encontrado`).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              codigo: no_encontrado
+              mensaje: Consulta no encontrada.
+              detalle: null
+    ConsultaNoActiva:
+      description: La consulta no está en curso ni en diálogo (`consulta_no_activa`).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              codigo: consulta_no_activa
+              mensaje: La consulta no está activa.
+              detalle: null
+    LecturaInvalida:
+      description: |
+        La lectura no cumple el esquema (`validacion_invalida`) o el dominio la rechaza
+        (`lectura_invalida`), por ejemplo sin ningún signo o con la sistólica menor o igual
+        que la diastólica. En `lectura_invalida`, `detalle.campo` indica el campo.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              codigo: lectura_invalida
+              mensaje: La sistólica (70) debe ser mayor que la diastólica (80).
+              detalle:
+                campo: sistolica_mmhg
+
   schemas:
+    Error:
+      type: object
+      description: Formato estándar de error de core-api.
+      additionalProperties: false
+      required: [error]
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          required: [codigo, mensaje, detalle]
+          properties:
+            codigo:
+              type: string
+              description: Código estable para la app (por ejemplo, `consulta_no_activa`).
+            mensaje:
+              type: string
+              description: Mensaje legible en español.
+            detalle:
+              description: Información adicional; puede ser `null`.
+
     OrigenLectura:
       type: string
       description: De dónde viene la lectura. Mismos valores que el enum `origen_lectura` de Supabase.
@@ -143,3 +329,103 @@ components:
       type: string
       description: Mismos valores que el enum `severidad_tipo` de Supabase que usa el dominio.
       enum: [moderada, grave]
+
+    AlertaSignos:
+      type: object
+      description: |
+        Alerta clínica calculada por el dominio de Signos Vitales (PF-40): fiebre y SpO₂
+        baja según NEWS2, presión alta según ESH 2023. En la tabla solo se guarda el código
+        (`alertas text[]`); la severidad y el mensaje se recalculan desde los valores.
+      additionalProperties: false
+      required: [codigo, severidad, mensaje]
+      properties:
+        codigo:
+          $ref: '#/components/schemas/CodigoAlerta'
+        severidad:
+          $ref: '#/components/schemas/SeveridadAlerta'
+        mensaje:
+          type: string
+          examples: ['Fiebre: 38.4 °C']
+
+    LecturaSignosRegistrada:
+      type: object
+      description: Una lectura guardada en `signos_vitales`, con sus alertas y su estado de validación.
+      additionalProperties: false
+      required:
+        - id
+        - consulta_id
+        - medida_en
+        - origen
+        - temperatura_c
+        - spo2_pct
+        - sistolica_mmhg
+        - diastolica_mmhg
+        - frecuencia_cardiaca_lpm
+        - peso_kg
+        - alertas
+        - validada_en
+      properties:
+        id:
+          type: string
+          format: uuid
+        consulta_id:
+          type: string
+          format: uuid
+        medida_en:
+          type: string
+          format: date-time
+        origen:
+          $ref: '#/components/schemas/OrigenLectura'
+        temperatura_c:
+          type: [number, 'null']
+        spo2_pct:
+          type: [integer, 'null']
+        sistolica_mmhg:
+          type: [integer, 'null']
+        diastolica_mmhg:
+          type: [integer, 'null']
+        frecuencia_cardiaca_lpm:
+          type: [integer, 'null']
+        peso_kg:
+          type: [number, 'null']
+        alertas:
+          type: array
+          description: Lista vacía si la lectura está dentro de los rangos.
+          items:
+            $ref: '#/components/schemas/AlertaSignos'
+        validada_en:
+          type: [string, 'null']
+          format: date-time
+          description: Cuándo la validó el médico; `null` mientras está pendiente.
+      examples:
+        - id: 5f0c2a8e-3b1d-4c7a-9e21-6a4d8b0f1c23
+          consulta_id: 0b9e4f6a-2c3d-4e5f-8a7b-1c2d3e4f5a6b
+          medida_en: '2026-12-23T19:30:00Z'
+          origen: simulado
+          temperatura_c: 38.4
+          spo2_pct: 96
+          sistolica_mmhg: 118
+          diastolica_mmhg: 76
+          frecuencia_cardiaca_lpm: 92
+          peso_kg: null
+          alertas:
+            - codigo: fiebre
+              severidad: moderada
+              mensaje: 'Fiebre: 38.4 °C'
+          validada_en: null
+
+    ResultadoValidacionSignos:
+      type: object
+      description: Resultado de validar las lecturas pendientes de la consulta.
+      additionalProperties: false
+      required: [validadas, lecturas]
+      properties:
+        validadas:
+          type: integer
+          minimum: 0
+          description: Cuántas lecturas pasaron de pendientes a validadas en esta llamada.
+        lecturas:
+          type: array
+          description: Todas las lecturas de la consulta después de validar.
+          items:
+            $ref: '#/components/schemas/LecturaSignosRegistrada'
