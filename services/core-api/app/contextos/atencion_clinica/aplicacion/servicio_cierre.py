@@ -102,7 +102,11 @@ class ServicioCierreClinico:
         self._purgador.purgar_audio_consulta(consulta_id)
 
         idioma_raw = str(borrador.get("idioma_entrega") or IdiomaEntrega.ESPANOL.value)
-        idioma = IdiomaEntrega(idioma_raw) if idioma_raw in {i.value for i in IdiomaEntrega} else IdiomaEntrega.ESPANOL
+        idioma = (
+            IdiomaEntrega(idioma_raw)
+            if idioma_raw in {i.value for i in IdiomaEntrega}
+            else IdiomaEntrega.ESPANOL
+        )
         motivo = borrador.get("motivo_sintomas")
         indicaciones = borrador.get("indicaciones")
 

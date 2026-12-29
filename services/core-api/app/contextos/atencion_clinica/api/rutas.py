@@ -157,4 +157,5 @@ def cancelar_consulta(
     consulta = servicio.cancelar_consulta(MedicoId(medico_auth.id), ConsultaId(consulta_id))
     return ConsultaResponse.desde_dominio(consulta)
 
+
 router_consultas.include_router(router_cierre)

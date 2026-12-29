@@ -64,7 +64,9 @@ class ClienteIACierreHTTP:
 
         if resp.status_code >= 400:
             bloque = datos.get("error") if isinstance(datos, dict) else None
-            codigo = str(bloque.get("codigo") or "error_ia") if isinstance(bloque, dict) else "error_ia"
+            codigo = (
+                str(bloque.get("codigo") or "error_ia") if isinstance(bloque, dict) else "error_ia"
+            )
             mensaje = (
                 str(bloque.get("mensaje") or "Error en el servicio de IA.")
                 if isinstance(bloque, dict)
