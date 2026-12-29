@@ -9,7 +9,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.compartido.config import Configuracion, obtener_configuracion
-from app.compartido.errores import ErrorAplicacion
+from app.compartido.errores import ErrorAplicacion, NoEncontradoError
 from app.compartido.ids import ConsultaId, MedicoId
 from app.contextos.asistencia_kinti.api.rutas import obtener_servicio_kinti
 from app.contextos.asistencia_kinti.aplicacion.servicios import ServicioAsistenciaKinti
@@ -112,12 +112,25 @@ class _RepoTurnosMemoria:
 
 
 class _ValidadorConsultaFalso:
+    def __init__(self) -> None:
+        self.duenos: dict[UUID, UUID] = {}
+
     def verificar_consulta_activa(
         self,
         medico_id: MedicoId,
         consulta_id: ConsultaId,
     ) -> str:
+        self.verificar_pertenencia(medico_id, consulta_id)
         return "interprete"
+
+    def verificar_pertenencia(
+        self,
+        medico_id: MedicoId,
+        consulta_id: ConsultaId,
+    ) -> None:
+        dueno = self.duenos.get(consulta_id)
+        if dueno is not None and dueno != medico_id:
+            raise NoEncontradoError("Consulta no encontrada.")
 
 
 def _jwt_valido(medico_id: UUID) -> str:
@@ -133,7 +146,7 @@ def _jwt_valido(medico_id: UUID) -> str:
 @pytest.fixture
 def entorno_kinti(
     monkeypatch: pytest.MonkeyPatch,
-) -> Iterator[tuple[TestClient, _AlmacenMemoria, _IAFalsa]]:
+) -> Iterator[tuple[TestClient, _AlmacenMemoria, _IAFalsa, _ValidadorConsultaFalso]]:
     obtener_configuracion.cache_clear()
     monkeypatch.setattr(
         "app.compartido.auth.obtener_configuracion",
@@ -142,24 +155,25 @@ def entorno_kinti(
     almacen = _AlmacenMemoria()
     ia = _IAFalsa()
     repo = _RepoTurnosMemoria()
+    validador = _ValidadorConsultaFalso()
 
     app.dependency_overrides[obtener_servicio_kinti] = lambda: ServicioAsistenciaKinti(
         almacen_audio=almacen,
         transcriptor=ia,
         traductor=ia,
         repo_turnos=repo,
-        validador_consulta=_ValidadorConsultaFalso(),
+        validador_consulta=validador,
     )
     try:
-        yield TestClient(app), almacen, ia
+        yield TestClient(app), almacen, ia, validador
     finally:
         app.dependency_overrides.clear()
 
 
 def test_dictado_transcribe_y_elimina_audio_incluso_si_ia_falla(
-    entorno_kinti: tuple[TestClient, _AlmacenMemoria, _IAFalsa],
+    entorno_kinti: tuple[TestClient, _AlmacenMemoria, _IAFalsa, _ValidadorConsultaFalso],
 ) -> None:
-    client, almacen, ia = entorno_kinti
+    client, almacen, ia, _ = entorno_kinti
     medico_id = uuid4()
     headers = {"Authorization": f"Bearer {_jwt_valido(medico_id)}"}
 
@@ -186,9 +200,9 @@ def test_dictado_transcribe_y_elimina_audio_incluso_si_ia_falla(
 
 
 def test_turnos_por_audio_y_texto_orden_secuencial_y_purga_redis(
-    entorno_kinti: tuple[TestClient, _AlmacenMemoria, _IAFalsa],
+    entorno_kinti: tuple[TestClient, _AlmacenMemoria, _IAFalsa, _ValidadorConsultaFalso],
 ) -> None:
-    client, almacen, _ = entorno_kinti
+    client, almacen, _, _ = entorno_kinti
     medico_id = uuid4()
     consulta_id = uuid4()
     headers = {"Authorization": f"Bearer {_jwt_valido(medico_id)}"}
@@ -233,3 +247,51 @@ def test_turnos_por_audio_y_texto_orden_secuencial_y_purga_redis(
     assert purga.status_code == 200
     assert purga.json()["eliminados"] == 1
     assert almacen.items == {}
+
+
+def test_purga_audio_rechaza_consulta_de_otro_medico_con_404(
+    entorno_kinti: tuple[TestClient, _AlmacenMemoria, _IAFalsa, _ValidadorConsultaFalso],
+) -> None:
+    client, almacen, _, validador = entorno_kinti
+    medico_a = uuid4()
+    medico_b = uuid4()
+    consulta_id = uuid4()
+    validador.duenos[consulta_id] = medico_a
+
+    clave = f"audio:turno:{consulta_id}:{uuid4()}"
+    almacen.items[clave] = b"RIFF-audio-privado"
+
+    headers_a = {"Authorization": f"Bearer {_jwt_valido(medico_a)}"}
+    headers_b = {"Authorization": f"Bearer {_jwt_valido(medico_b)}"}
+
+    resp_ajeno = client.delete(f"/consultas/{consulta_id}/audio-temporal", headers=headers_b)
+    assert resp_ajeno.status_code == 404
+    assert clave in almacen.items
+
+    resp_dueno = client.delete(f"/consultas/{consulta_id}/audio-temporal", headers=headers_a)
+    assert resp_dueno.status_code == 200
+    assert resp_dueno.json()["eliminados"] == 1
+    assert almacen.items == {}
+
+
+def test_turno_texto_traduce_automaticamente_cuando_se_indica_traducir_a(
+    entorno_kinti: tuple[TestClient, _AlmacenMemoria, _IAFalsa, _ValidadorConsultaFalso],
+) -> None:
+    client, _, _, _ = entorno_kinti
+    medico_id = uuid4()
+    consulta_id = uuid4()
+    headers = {"Authorization": f"Bearer {_jwt_valido(medico_id)}"}
+
+    resp = client.post(
+        f"/consultas/{consulta_id}/turnos",
+        headers=headers,
+        json={
+            "hablante": "medico",
+            "tipo": "transcripcion",
+            "idioma": "espanol",
+            "texto_original": "¿Qué molestias tiene hoy?",
+            "traducir_a": "kichwa",
+        },
+    )
+    assert resp.status_code == 201
+    assert resp.json()["texto_traducido"] == "¿Ima nanayta charinki kunan?"
