@@ -217,10 +217,7 @@ class ResumenClinico:
     @property
     def validacion_medica_completa(self) -> bool:
         """True únicamente cuando ambos pasos de validación han sido confirmados."""
-        return (
-            self._resumen_confirmado_en is not None
-            and self._alergias_confirmadas_en is not None
-        )
+        return self._resumen_confirmado_en is not None and self._alergias_confirmadas_en is not None
 
     def _verificar_medico(self, medico_id: MedicoId) -> None:
         if medico_id != self._medico_id:
@@ -344,8 +341,9 @@ def _exigir_sin_alertas_pendientes(lineas_receta: Iterable[LineaReceta]) -> None
         linea.medicamento for linea in lineas_receta if linea.requiere_confirmacion_alergia
     ]
     if pendientes:
+        listado = ", ".join(pendientes)
         raise ReglaNegocioError(
-            "Existen medicamentos con alerta de alergia sin confirmación explícita del médico.",
+            "Existen medicamentos con alerta de alergia sin confirmación explícita del médico: "
+            f"{listado}.",
             codigo="alerta_alergia_pendiente",
-            detalle={"medicamentos": pendientes},
         )

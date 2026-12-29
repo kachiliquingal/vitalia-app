@@ -120,9 +120,7 @@ def detectar_alergias_coincidentes(
 
         al_palabras = set(al_norm.split())
         coincide_directo = (
-            al_norm in med_norm
-            or med_norm in al_norm
-            or bool(med_palabras & al_palabras)
+            al_norm in med_norm or med_norm in al_norm or bool(med_palabras & al_palabras)
         )
         coincide_familia = bool(med_familias & _familias_de_termino(al_norm))
 
@@ -176,9 +174,7 @@ class LineaReceta:
         self._concentracion = _limpiar_opcional(concentracion)
         self._via = _limpiar_opcional(via)
         self._indicacion = _limpiar_opcional(indicacion)
-        if not isinstance(alerta_alergia, bool) or not isinstance(
-            alerta_aceptada_por_medico, bool
-        ):
+        if not isinstance(alerta_alergia, bool) or not isinstance(alerta_aceptada_por_medico, bool):
             raise ReglaNegocioError(
                 "Las banderas de alerta de alergia deben ser booleanas.",
                 codigo="alerta_alergia_invalida",
