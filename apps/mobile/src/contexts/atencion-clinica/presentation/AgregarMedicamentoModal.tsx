@@ -51,7 +51,13 @@ export function AgregarMedicamentoModal() {
     );
     setFrecuencia((prev) => (prev.trim() ? prev : VALORES_DICTADO_MEDICAMENTO_SIMULADO.frecuencia));
     setDuracion((prev) => (prev.trim() ? prev : VALORES_DICTADO_MEDICAMENTO_SIMULADO.duracion));
-    setIndicacion((prev) => (prev.trim() ? `${prev.trim()} ${texto}` : texto));
+    setIndicacion((prev) => {
+      const actual = prev.trim();
+      if (!actual || actual === texto) {
+        return texto;
+      }
+      return actual.includes(texto) ? actual : `${actual} ${texto}`;
+    });
   }, []);
 
   const dictado = useDictadoSimulado({
@@ -95,8 +101,10 @@ export function AgregarMedicamentoModal() {
         >
           <View className="mx-auto w-full max-w-md rounded-card border border-edge bg-surface">
             {/* Cabecera fiel a Modal B: título + BotonDictado + botón cerrar */}
-            <View className="flex-row items-center justify-between border-b border-edge px-5 py-4">
-              <Text className="text-xl font-bold text-ink">Agregar medicamento</Text>
+            <View className="flex-row items-center justify-between gap-3 border-b border-edge px-5 py-4">
+              <Text className="flex-1 text-lg font-bold text-ink" numberOfLines={1}>
+                Agregar medicamento
+              </Text>
               <View className="flex-row items-center gap-2.5">
                 <BotonDictado
                   estado={dictado.estado}
@@ -245,7 +253,9 @@ export function AgregarMedicamentoModal() {
                   placeholder="Tomar después de comidas"
                   placeholderTextColor={colors.textMuted}
                   multiline
-                  className="min-h-14 rounded-row border border-edge bg-surface px-4 py-3 text-base text-ink"
+                  numberOfLines={3}
+                  textAlignVertical="top"
+                  className="min-h-20 rounded-row border border-edge bg-surface px-4 py-3 text-base text-ink"
                 />
               </View>
 
