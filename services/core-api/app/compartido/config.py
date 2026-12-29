@@ -16,6 +16,10 @@ class Configuracion(BaseSettings):
     supabase_anon_key: str = ""
     supabase_jwt_secret: str = ""
     cors_origins: str = "*"
+    redis_url: str = "redis://127.0.0.1:6379/0"
+    redis_audio_ttl_seg: int = 300
+    ai_service_url: str = "http://127.0.0.1:8001"
+    ai_timeout_seg: float = 15.0
 
     @property
     def jwks_url(self) -> str:
