@@ -1,9 +1,11 @@
 """Puertos de salida del contexto Cuenta y Plan."""
 
 from dataclasses import dataclass
+from datetime import date
 from typing import Protocol
 
 from app.compartido.ids import MedicoId
+from app.contextos.cuenta_plan.dominio.cuota import CuotaDiaria
 from app.contextos.cuenta_plan.dominio.medico import Medico
 
 
@@ -55,4 +57,16 @@ class RepositorioMedicos(Protocol):
 
     def guardar(self, medico: Medico) -> Medico:
         """Crea o actualiza el perfil del médico en el almacenamiento."""
+        ...
+
+
+class RepositorioCuotas(Protocol):
+    """Puerto de persistencia para el control de cuota diaria del médico."""
+
+    def obtener_o_inicializar(self, medico_id: MedicoId, fecha: date) -> CuotaDiaria:
+        """Devuelve la cuota del día junto al plan del médico (crea fila en 0 si no existe)."""
+        ...
+
+    def guardar(self, cuota: CuotaDiaria) -> CuotaDiaria:
+        """Persiste los cambios de consultas_completadas y premio_otorgado."""
         ...

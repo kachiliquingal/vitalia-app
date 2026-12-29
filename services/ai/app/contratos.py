@@ -1,7 +1,7 @@
 from enum import StrEnum
 from typing import Annotated, Any, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictFloat, StrictInt, model_validator
 
 # Formato en Redis: audio:{turno|dictado}:{origen_id}:{fragmento_id} sin datos personales.
 PATRON_AUDIO_TEMPORAL_REF = r"^audio:(turno|dictado):[0-9a-fA-F-]{36}:[0-9a-fA-F-]{36}$"
@@ -47,7 +47,7 @@ class CategoriaFrasePlanB(StrEnum):
 
 
 class EsquemaEstricto(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", allow_inf_nan=False)
 
 
 class RespuestaSalud(EsquemaEstricto):
@@ -67,11 +67,19 @@ class PeticionTranscribir(EsquemaEstricto):
     idioma: IdiomaKinti = IdiomaKinti.ESPANOL
     contexto: ContextoTranscripcion = ContextoTranscripcion.TURNO
 
+    @model_validator(mode="after")
+    def validar_contexto_audio_ref(self) -> Self:
+        prefijo_esperado = f"audio:{self.contexto.value}:"
+        if not self.audio_ref.startswith(prefijo_esperado):
+            msg = "El prefijo de audio_ref debe coincidir con el contexto indicado."
+            raise ValueError(msg)
+        return self
+
 
 class RespuestaTranscribir(EsquemaEstricto):
     texto: str
     idioma: IdiomaKinti
-    duracion_ms: Annotated[int, Field(ge=0)]
+    duracion_ms: Annotated[StrictInt, Field(ge=0)]
     modelo: str
 
 
@@ -107,7 +115,7 @@ class FraseClinicaPlanB(EsquemaEstricto):
 
 
 class RespuestaCatalogoFrases(EsquemaEstricto):
-    total: Annotated[int, Field(ge=0)]
+    total: Annotated[StrictInt, Field(ge=0)]
     frases: list[FraseClinicaPlanB]
 
 
@@ -120,26 +128,26 @@ class RespuestaVoz(EsquemaEstricto):
     audio_base64: str
     formato_audio: Literal["wav"] = "wav"
     frecuencia_hz: Literal[16000] = 16000
-    duracion_ms: Annotated[int, Field(ge=0)]
+    duracion_ms: Annotated[StrictInt, Field(ge=0)]
     idioma: IdiomaVozKinti = IdiomaVozKinti.KICHWA
     texto_normalizado: str
     modelo: str
 
 
 class TurnoEntradaResumen(EsquemaEstricto):
-    orden: Annotated[int, Field(ge=1)]
+    orden: Annotated[StrictInt, Field(ge=1)]
     hablante: HablanteTurno
     idioma: IdiomaKinti
     texto: Annotated[str, Field(min_length=1)]
 
 
 class SignosVitalesContexto(EsquemaEstricto):
-    temperatura_c: float | None = None
-    spo2_pct: int | None = None
-    sistolica_mmhg: int | None = None
-    diastolica_mmhg: int | None = None
-    frecuencia_cardiaca_lpm: int | None = None
-    peso_kg: float | None = None
+    temperatura_c: StrictFloat | None = None
+    spo2_pct: StrictInt | None = None
+    sistolica_mmhg: StrictInt | None = None
+    diastolica_mmhg: StrictInt | None = None
+    frecuencia_cardiaca_lpm: StrictInt | None = None
+    peso_kg: StrictFloat | None = None
 
 
 class PeticionResumen(EsquemaEstricto):
