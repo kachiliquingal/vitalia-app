@@ -17,21 +17,21 @@
 
 Los eventos se publican en el bus en memoria `app.compartido.eventos.BusEventos` una vez persistido el cambio de estado del agregado:
 
-| Evento | Contexto emisor | Cuándo se emite | Consumidores previstos |
-| --- | --- | --- | --- |
-| `ConsultaIniciada` | Atención Clínica | Al pasar una consulta de `programada` a `en_curso` | Auditoría en memoria / observabilidad |
-| `LecturaRegistrada` | Signos Vitales | Al registrar toda lectura válida de signos vitales | Atención Clínica |
-| `AlertaDeSignosEmitida` | Signos Vitales | Por cada alerta clínica detectada (`fiebre`, `spo2_baja`, `presion_alta`) | Atención Clínica |
-| `SignosVitalesValidados` | Signos Vitales | Cuando el médico valida una lectura pendiente | Atención Clínica |
-| `TurnoRegistrado` | Asistencia Kinti | Al persistir un turno de texto en `public.turnos` | Atención Clínica |
-| `AudioDescartado` | Asistencia Kinti | Al eliminar una clave o purgar fragmentos de una consulta en Redis | Control LOPDP |
-| `BorradorDeResumenGenerado` | Asistencia Kinti | Al recibir el borrador anonimizado desde `services/ai` | Atención Clínica |
-| `ResumenValidado` | Atención Clínica | Al registrar `resumen_confirmado_en` | Atención Clínica |
-| `AlergiasConfirmadas` | Atención Clínica | Al registrar `alergias_confirmadas_en` | Atención Clínica |
-| `ConsultaGuardada` | Atención Clínica | Al cerrar la consulta en `guardada` dentro de la transacción | Cuenta y Plan (cuota), Pacientes (expediente) |
-| `ConsultaCancelada` | Atención Clínica | Al cancelar una consulta no guardada | Atención Clínica |
-| `PremioOtorgado` | Cuenta y Plan | Al completar la 10.ª consulta del día en plan `esencial` | Notificación de premio (+1 consulta) |
-| `CuotaAgotada` | Cuenta y Plan | Al agotar la cuota diaria + premio en plan `esencial` | Bloqueo hasta las 00:00 EC |
+| Evento                      | Contexto emisor  | Cuándo se emite                                                           | Consumidores previstos                        |
+| --------------------------- | ---------------- | ------------------------------------------------------------------------- | --------------------------------------------- |
+| `ConsultaIniciada`          | Atención Clínica | Al pasar una consulta de `programada` a `en_curso`                        | Auditoría en memoria / observabilidad         |
+| `LecturaRegistrada`         | Signos Vitales   | Al registrar toda lectura válida de signos vitales                        | Atención Clínica                              |
+| `AlertaDeSignosEmitida`     | Signos Vitales   | Por cada alerta clínica detectada (`fiebre`, `spo2_baja`, `presion_alta`) | Atención Clínica                              |
+| `SignosVitalesValidados`    | Signos Vitales   | Cuando el médico valida una lectura pendiente                             | Atención Clínica                              |
+| `TurnoRegistrado`           | Asistencia Kinti | Al persistir un turno de texto en `public.turnos`                         | Atención Clínica                              |
+| `AudioDescartado`           | Asistencia Kinti | Al eliminar una clave o purgar fragmentos de una consulta en Redis        | Control LOPDP                                 |
+| `BorradorDeResumenGenerado` | Asistencia Kinti | Al recibir el borrador anonimizado desde `services/ai`                    | Atención Clínica                              |
+| `ResumenValidado`           | Atención Clínica | Al registrar `resumen_confirmado_en`                                      | Atención Clínica                              |
+| `AlergiasConfirmadas`       | Atención Clínica | Al registrar `alergias_confirmadas_en`                                    | Atención Clínica                              |
+| `ConsultaGuardada`          | Atención Clínica | Al cerrar la consulta en `guardada` dentro de la transacción              | Cuenta y Plan (cuota), Pacientes (expediente) |
+| `ConsultaCancelada`         | Atención Clínica | Al cancelar una consulta no guardada                                      | Atención Clínica                              |
+| `PremioOtorgado`            | Cuenta y Plan    | Al completar la 10.ª consulta del día en plan `esencial`                  | Notificación de premio (+1 consulta)          |
+| `CuotaAgotada`              | Cuenta y Plan    | Al agotar la cuota diaria + premio en plan `esencial`                     | Bloqueo hasta las 00:00 EC                    |
 
 ## 3. Arquitectura hexagonal y contratos `import-linter`
 
