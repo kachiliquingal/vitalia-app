@@ -18,6 +18,7 @@ from app.contextos.asistencia_kinti.api.rutas import router_dictado, router_turn
 from app.contextos.atencion_clinica.api.rutas import router_agenda, router_consultas
 from app.contextos.cuenta_plan.api.rutas import router_auth, router_cuota, router_medicos
 from app.contextos.pacientes_agenda.api.rutas import router_pacientes
+from app.contextos.signos_vitales.api.rutas import router_signos
 
 config = obtener_configuracion()
 
@@ -44,6 +45,7 @@ app.include_router(router_consultas)
 app.include_router(router_pacientes)
 app.include_router(router_dictado)
 app.include_router(router_turnos)
+app.include_router(router_signos)
 
 
 @app.get("/health", tags=["plataforma"])
