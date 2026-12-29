@@ -158,7 +158,7 @@ export function RootNavigator() {
         <Stack.Screen
           name="AgregarMedicamentoModal"
           component={AgregarMedicamentoModal}
-          options={{ title: 'Agregar medicamento' }}
+          options={{ headerShown: false }}
         />
         <Stack.Screen
           name="ConfirmarFinalizarModal"

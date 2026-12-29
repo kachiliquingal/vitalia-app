@@ -1,0 +1,51 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/**
+ * Tokens semánticos VITALIA+ Azul v3 sincronizados con `src/shared/theme/colors.ts`.
+ * Evitan colores escritos a mano en pantallas y componentes con NativeWind.
+ */
+:root {
+  --color-canvas: 246 248 252;
+  --color-surface: 255 255 255;
+  --color-surface-elevated: 239 246 255;
+  --color-primary: 29 78 216;
+  --color-primary-dark: 30 58 138;
+  --color-cta: 29 78 216;
+  --color-on-cta: 255 255 255;
+  --color-accent: 37 99 235;
+  --color-pro: 91 33 182;
+  --color-pro-soft: 243 232 255;
+  --color-selection: 29 78 216;
+  --color-critical: 220 38 38;
+  --color-critical-soft: 254 242 242;
+  --color-success: 5 150 105;
+  --color-text: 15 23 42;
+  --color-text-muted: 100 116 139;
+  --color-border: 226 232 240;
+  --color-tab-inactive: 100 116 139;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-canvas: 11 18 32;
+    --color-surface: 17 27 46;
+    --color-surface-elevated: 26 39 66;
+    --color-primary: 96 165 250;
+    --color-primary-dark: 30 58 138;
+    --color-cta: 37 99 235;
+    --color-on-cta: 255 255 255;
+    --color-accent: 59 130 246;
+    --color-pro: 167 139 250;
+    --color-pro-soft: 46 16 101;
+    --color-selection: 96 165 250;
+    --color-critical: 248 113 113;
+    --color-critical-soft: 69 10 10;
+    --color-success: 52 211 153;
+    --color-text: 248 250 252;
+    --color-text-muted: 148 163 184;
+    --color-border: 30 41 59;
+    --color-tab-inactive: 148 163 184;
+  }
+}

@@ -1,6 +1,4 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
-
-import { minTouchTarget, radius, spacing, useAppTheme } from '@shared/theme';
+import { Pressable, Text } from 'react-native';
 
 interface PrimaryButtonProps {
   label: string;
@@ -8,43 +6,32 @@ interface PrimaryButtonProps {
   variant?: 'primary' | 'neutral' | 'danger';
 }
 
-/** Átomo · Botón clínico principal (Azul Vitalia), secundario (neutro) o crítico (Stop/alerta). */
+const CONTAINER_BY_VARIANT: Readonly<Record<NonNullable<PrimaryButtonProps['variant']>, string>> = {
+  primary: 'bg-cta border-cta',
+  danger: 'bg-critical border-critical',
+  neutral: 'bg-surface border-edge',
+};
+
+const TEXT_BY_VARIANT: Readonly<Record<NonNullable<PrimaryButtonProps['variant']>, string>> = {
+  primary: 'text-on-cta',
+  danger: 'text-on-cta',
+  neutral: 'text-ink',
+};
+
+/**
+ * Átomo · Botón clínico principal (Azul Vitalia), secundario (neutro) o crítico.
+ * Usa clases NativeWind con tokens semánticos (evita `style` en función en `Pressable`).
+ */
 export function PrimaryButton({ label, onPress, variant = 'primary' }: PrimaryButtonProps) {
-  const { colors } = useAppTheme();
-
-  const backgroundColor =
-    variant === 'primary' ? colors.cta : variant === 'danger' ? colors.critical : colors.surface;
-  const borderColor =
-    variant === 'primary' ? colors.cta : variant === 'danger' ? colors.critical : colors.border;
-  const textColor = variant === 'neutral' ? colors.text : colors.onCta;
-
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.base,
-        {
-          backgroundColor,
-          borderColor,
-          opacity: pressed ? 0.85 : 1,
-        },
-      ]}
+      className={`min-h-12 items-center justify-center rounded-button border px-6 py-2 active:opacity-85 ${CONTAINER_BY_VARIANT[variant]}`}
     >
-      <Text style={[styles.label, { color: textColor }]}>{label}</Text>
+      <Text className={`text-center text-base font-semibold ${TEXT_BY_VARIANT[variant]}`}>
+        {label}
+      </Text>
     </Pressable>
   );
 }
-
-const styles = StyleSheet.create({
-  base: {
-    minHeight: minTouchTarget,
-    borderRadius: radius.button,
-    borderWidth: 1,
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.sm,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  label: { fontSize: 16, fontWeight: '600', textAlign: 'center' },
-});
