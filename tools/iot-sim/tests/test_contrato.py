@@ -81,3 +81,34 @@ def test_el_contrato_rechaza_campos_desconocidos_y_valores_imposibles(
     assert errores(validador, {**base, "temperatura_c": 384.0})
     assert errores(validador, {**base, "origen": "bluetooth"})
     assert errores(validador, {"origen": "simulado", "spo2_pct": 96})  # falta medida_en
+
+
+RUTA_SIGNOS = "/consultas/{consulta_id}/signos"
+
+
+@pytest.fixture(scope="module")
+def contrato() -> dict[str, Any]:
+    return yaml.safe_load(CONTRATO.read_text(encoding="utf-8"))
+
+
+def test_el_post_de_signos_recibe_la_lectura_del_simulador_con_token(
+    contrato: dict[str, Any],
+) -> None:
+    post = contrato["paths"][RUTA_SIGNOS]["post"]
+    cuerpo = post["requestBody"]["content"]["application/json"]["schema"]
+
+    assert cuerpo == {"$ref": "#/components/schemas/LecturaSignosVitales"}
+    assert contrato["security"] == [{"bearerAuth": []}]
+    assert "security" not in post  # hereda el Bearer JWT global
+    assert {"201", "401", "404", "409", "422"} <= set(post["responses"])
+
+
+def test_los_ejemplos_de_la_lectura_registrada_son_validos(esquemas: dict[str, Any]) -> None:
+    raiz = {
+        "$ref": "#/components/schemas/LecturaSignosRegistrada",
+        "components": {"schemas": esquemas},
+    }
+    validador_respuesta = Draft202012Validator(raiz)
+
+    for ejemplo in esquemas["LecturaSignosRegistrada"]["examples"]:
+        assert errores(validador_respuesta, ejemplo) == []
