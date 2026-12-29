@@ -206,6 +206,7 @@ class ServicioAsistenciaKinti:
         consulta_id: ConsultaId,
     ) -> int:
         """Purga cualquier fragmento temporal pendiente de la consulta en Redis."""
+        self._validador.verificar_pertenencia(medico_id, consulta_id)
         eliminadas = self._audio.eliminar_por_consulta(consulta_id)
         self._bus.publicar(
             AudioDescartado(

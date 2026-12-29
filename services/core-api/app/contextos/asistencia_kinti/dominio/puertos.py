@@ -103,7 +103,7 @@ class RepositorioTurnos(Protocol):
 
 
 class ValidadorConsultaActivaPort(Protocol):
-    """Puerto de solo lectura para verificar que la consulta pertenece al médico y está activa."""
+    """Puerto de solo lectura para verificar pertenencia y estado de la consulta."""
 
     def verificar_consulta_activa(
         self,
@@ -111,4 +111,12 @@ class ValidadorConsultaActivaPort(Protocol):
         consulta_id: ConsultaId,
     ) -> str:
         """Devuelve el modo de la consulta si existe y está activa; si no, lanza error."""
+        ...
+
+    def verificar_pertenencia(
+        self,
+        medico_id: MedicoId,
+        consulta_id: ConsultaId,
+    ) -> None:
+        """Verifica que la consulta pertenezca al médico sin exigir estado activo."""
         ...

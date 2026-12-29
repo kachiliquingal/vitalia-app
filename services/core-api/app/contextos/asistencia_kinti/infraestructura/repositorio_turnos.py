@@ -130,3 +130,19 @@ class ValidadorConsultaActivaSQLAlchemy:
                 codigo="consulta_no_activa",
             )
         return str(fila["modo"])
+
+    def verificar_pertenencia(
+        self,
+        medico_id: MedicoId,
+        consulta_id: ConsultaId,
+    ) -> None:
+        fila = (
+            self._sesion.execute(
+                SQL_CONSULTA_ESTADO,
+                {"consulta_id": consulta_id, "medico_id": medico_id},
+            )
+            .mappings()
+            .first()
+        )
+        if fila is None:
+            raise NoEncontradoError("Consulta no encontrada.")
