@@ -1,3 +1,4 @@
+import math
 from pathlib import Path
 from typing import Any
 
@@ -17,6 +18,8 @@ from app.contratos import (
     RespuestaTraducir,
     RespuestaTranscribir,
     RespuestaVoz,
+    SignosVitalesContexto,
+    TurnoEntradaResumen,
 )
 
 RUTA_OPENAPI = Path(__file__).resolve().parents[3] / "packages" / "contracts" / "ai-openapi.yaml"
@@ -111,6 +114,46 @@ def test_referencia_audio_temporal_exige_formato_redis_sin_datos_personales() ->
     ):
         with pytest.raises(ValidationError):
             PeticionTranscribir(audio_ref=referencia_invalida)
+
+
+def test_peticion_transcribir_exige_consistencia_entre_prefijo_y_contexto() -> None:
+    ref_turno = (
+        "audio:turno:7c9e6679-7425-40de-944b-e07fc1f90ae7:3fa85f64-5717-4562-b3fc-2c963f66afa6"
+    )
+    ref_dictado = (
+        "audio:dictado:9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d:1b9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bed"
+    )
+
+    peticion_dictado = PeticionTranscribir(audio_ref=ref_dictado, contexto="dictado")
+    assert peticion_dictado.contexto == "dictado"
+
+    with pytest.raises(ValidationError):
+        PeticionTranscribir(audio_ref=ref_dictado, contexto="turno")
+
+    with pytest.raises(ValidationError):
+        PeticionTranscribir(audio_ref=ref_turno, contexto="dictado")
+
+
+def test_esquemas_rechazan_nan_infinito_y_booleanos_en_campos_numericos() -> None:
+    signos_validos = SignosVitalesContexto.model_validate({"temperatura_c": 37, "peso_kg": 68.5})
+    assert signos_validos.temperatura_c == 37.0
+
+    for valor_invalido in (math.nan, math.inf, -math.inf, True, False):
+        with pytest.raises(ValidationError):
+            SignosVitalesContexto.model_validate({"temperatura_c": valor_invalido})
+
+    with pytest.raises(ValidationError):
+        SignosVitalesContexto.model_validate({"spo2_pct": True})
+
+    with pytest.raises(ValidationError):
+        TurnoEntradaResumen.model_validate(
+            {
+                "orden": True,
+                "hablante": "medico",
+                "idioma": "espanol",
+                "texto": "Control general",
+            }
+        )
 
 
 def test_reglas_adr0003_voz_solo_kichwa_y_traduccion_idiomas_distintos() -> None:

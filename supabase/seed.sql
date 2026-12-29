@@ -81,19 +81,19 @@ BEGIN
 
   -- 3. Pacientes (4 ficticios)
   INSERT INTO public.pacientes (medico_id, nombres, cedula, fecha_nacimiento, sexo, idioma, telefono_emergencia, grupo_sanguineo, peso_kg, talla_m, consentimiento_audio, consentimiento_audio_en)
-  VALUES (v_medico_1, 'Rosa María Farinango', '1709123456', '1978-05-14', 'femenino', 'kichwa', '0991234567', 'O+', 62.50, 1.54, true, now())
+  VALUES (v_medico_1, 'Rosa María Farinango', '1709123457', '1978-05-14', 'femenino', 'kichwa', '0991234567', 'O+', 62.50, 1.54, true, now())
   RETURNING id INTO v_pac_rosa;
 
   INSERT INTO public.pacientes (medico_id, nombres, cedula, fecha_nacimiento, sexo, idioma, telefono_emergencia, grupo_sanguineo, peso_kg, talla_m, consentimiento_audio, consentimiento_audio_en)
-  VALUES (v_medico_1, 'Juan Carlos Quilumba', '1714567890', '1965-11-02', 'masculino', 'espanol', '0987654321', 'A+', 74.00, 1.68, true, now())
+  VALUES (v_medico_1, 'Juan Carlos Quilumba', '1714567896', '1965-11-02', 'masculino', 'espanol', '0987654321', 'A+', 74.00, 1.68, true, now())
   RETURNING id INTO v_pac_juan;
 
   INSERT INTO public.pacientes (medico_id, nombres, cedula, fecha_nacimiento, sexo, idioma, telefono_emergencia, grupo_sanguineo, peso_kg, talla_m, consentimiento_audio, consentimiento_audio_en)
-  VALUES (v_medico_1, 'Elena Cachiguango', '1722334455', '1992-03-20', 'femenino', 'kichwa', '0998877665', 'O+', 58.20, 1.56, true, now())
+  VALUES (v_medico_1, 'Elena Cachiguango', '1722334453', '1992-03-20', 'femenino', 'kichwa', '0998877665', 'O+', 58.20, 1.56, true, now())
   RETURNING id INTO v_pac_elena;
 
   INSERT INTO public.pacientes (medico_id, nombres, cedula, fecha_nacimiento, sexo, idioma, telefono_emergencia, grupo_sanguineo, peso_kg, talla_m, consentimiento_audio, consentimiento_audio_en)
-  VALUES (v_medico_2, 'Mateo Villacís', '1719988776', '1988-08-10', 'masculino', 'espanol', '0991122334', 'B+', 79.50, 1.75, true, now())
+  VALUES (v_medico_2, 'Mateo Villacís', '1719988774', '1988-08-10', 'masculino', 'espanol', '0991122334', 'B+', 79.50, 1.75, true, now())
   RETURNING id INTO v_pac_mateo;
 
   -- 4. Antecedentes (Mateo tiene alergia a la penicilina: sirve para probar la alerta de la receta)

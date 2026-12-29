@@ -16,6 +16,7 @@ from app.compartido.config import obtener_configuracion
 from app.compartido.errores_http import registrar_manejadores_errores
 from app.contextos.atencion_clinica.api.rutas import router_agenda, router_consultas
 from app.contextos.cuenta_plan.api.rutas import router_auth, router_cuota, router_medicos
+from app.contextos.pacientes_agenda.api.rutas import router_pacientes
 
 config = obtener_configuracion()
 
@@ -39,6 +40,7 @@ app.include_router(router_medicos)
 app.include_router(router_cuota)
 app.include_router(router_agenda)
 app.include_router(router_consultas)
+app.include_router(router_pacientes)
 
 
 @app.get("/health", tags=["plataforma"])
