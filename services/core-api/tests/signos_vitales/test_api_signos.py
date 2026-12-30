@@ -235,3 +235,37 @@ def test_errores_422_lectura_invalida_409_no_activa_y_404_otro_medico(
     resp_404 = client.get(f"/consultas/{consulta_activa}/signos", headers=headers_b)
     assert resp_404.status_code == 404
     assert resp_404.json()["error"]["codigo"] == "no_encontrado"
+
+
+def test_post_rechaza_lectura_con_fecha_futura_y_no_bloquea_la_validacion(
+    entorno_signos: tuple[TestClient, _ValidadorConsultaMemoria],
+) -> None:
+    client, validador = entorno_signos
+    medico_id = uuid4()
+    consulta_id = uuid4()
+    validador.registrar(consulta_id, medico_id, estado="en_curso")
+    headers = {"Authorization": f"Bearer {_jwt_valido(medico_id)}"}
+
+    futura = client.post(
+        f"/consultas/{consulta_id}/signos",
+        headers=headers,
+        json={
+            "medida_en": (datetime.now(UTC) + timedelta(days=1)).isoformat(),
+            "origen": "manual",
+            "spo2_pct": 95,
+        },
+    )
+    assert futura.status_code == 422
+    assert futura.json()["error"]["codigo"] == "lectura_invalida"
+    assert futura.json()["error"]["detalle"] == {"campo": "medida_en"}
+
+    valida = client.post(
+        f"/consultas/{consulta_id}/signos",
+        headers=headers,
+        json={"medida_en": datetime.now(UTC).isoformat(), "origen": "manual", "spo2_pct": 95},
+    )
+    assert valida.status_code == 201
+
+    validacion = client.post(f"/consultas/{consulta_id}/signos/validar", headers=headers)
+    assert validacion.status_code == 200
+    assert validacion.json()["validadas"] == 1
