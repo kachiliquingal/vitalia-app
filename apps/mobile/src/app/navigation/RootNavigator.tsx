@@ -153,7 +153,7 @@ export function RootNavigator() {
         <Stack.Screen
           name="PlanYBloqueoModal"
           component={PlanYBloqueoModal}
-          options={{ title: 'VITALIA+ PRO' }}
+          options={{ headerShown: false }}
         />
         <Stack.Screen
           name="AgregarMedicamentoModal"
