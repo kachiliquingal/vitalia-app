@@ -36,6 +36,9 @@
     "supabase": "^2.122.1",
     "turbo": "^2.11.17"
   },
+  "overrides": {
+    "react-native-worklets": "0.13.3"
+  },
   "engines": {
     "node": ">=22"
   },
