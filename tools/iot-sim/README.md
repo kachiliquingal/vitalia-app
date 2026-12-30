@@ -49,10 +49,7 @@ CORE_API_EMAIL=maria.quishpe@vitalia.ec
 CORE_API_PASSWORD=   # contraseña del usuario demo del seed local
 ```
 
-**Prueba local** (con Supabase y core-api levantados):
-
-1. Inicia una consulta con el médico demo, por ejemplo desde `http://localhost:8000/docs`: `POST /auth/login`, luego `POST /consultas/iniciar` con el token.
-2. Arranca el simulador:
+Para probar el envío de punta a punta con Supabase y core-api, sigue la sección [Prueba de punta a punta](#prueba-de-punta-a-punta-pf-95). Si ya tienes una consulta activa, basta con:
 
 ```bash
 npm start -- --escenario fiebre --enviar
@@ -68,6 +65,40 @@ En la terminal verás, por cada lectura, algo como `Enviada a la consulta 6320e8
 | core-api rechazó la lectura (422)        | Muestra el motivo y sigue con la siguiente          |
 | core-api no responde o falla (5xx)       | Avisa y reintenta cada `ESPERA_REINTENTO_SEG`       |
 | Usuario o contraseña incorrectos         | Se detiene con código 2: reintentar no serviría     |
+
+## Prueba de punta a punta (PF-95)
+
+Comprueba el flujo completo mientras la app no está conectada: el simulador envía, core-api calcula las alertas con el dominio de Signos Vitales y Supabase guarda. Los comandos son los mismos en PowerShell (Windows).
+
+**Antes de empezar:** Docker Desktop abierto, `npm ci` en la raíz, y los `.env` de core-api (`services/core-api/.env`, con los valores de `npx supabase status`) y del simulador (`tools/iot-sim/.env`, con `CORE_API_PASSWORD=VitaliaLocal2026!`, la contraseña del seed local que indica [`supabase/README.md`](../../supabase/README.md)).
+
+| Paso | Terminal y carpeta      | Comando                                                 | Qué deberías ver                                              |
+| ---- | ----------------------- | ------------------------------------------------------- | ------------------------------------------------------------- |
+| 1    | 1 · raíz                | `npx supabase start`                                    | Supabase local levantado (Studio en `http://127.0.0.1:54323`) |
+| 2    | 1 · raíz                | `npx supabase db reset`                                 | Migraciones y datos de prueba cargados desde cero             |
+| 3    | 2 · `services/core-api` | `npm run dev`                                           | core-api en `http://localhost:8000` (déjala abierta)          |
+| 4    | 3 · `tools/iot-sim`     | `npm run demo -- iniciar`                               | `Consulta iniciada: … (en_curso) con Juan Carlos Quilumba.`   |
+| 5    | 3 · `tools/iot-sim`     | `npm start -- --escenario fiebre --cantidad 3 --enviar` | 3 veces `Enviada a la consulta … · fiebre (moderada)`         |
+| 6    | 3 · `tools/iot-sim`     | `npm run demo -- signos`                                | 3 lecturas `simulado` con `fiebre (moderada) · pendiente`     |
+| 7    | 3 · `tools/iot-sim`     | `npm run demo -- validar`                               | `Lecturas validadas ahora: 3`                                 |
+| 8    | 3 · `tools/iot-sim`     | `npm run demo -- signos`                                | Las mismas 3 lecturas, ahora `validada`                       |
+
+En Supabase Studio, la tabla `signos_vitales` muestra las mismas lecturas con `origen = simulado`, `alertas = {fiebre}` y `validada_en` vacío hasta el paso 7.
+
+Los comandos `demo` usan el mismo usuario que `--enviar`:
+
+- `iniciar` inicia la siguiente consulta programada de hoy en la agenda del médico (`GET /agenda` y `POST /consultas/{id}/iniciar`). Si el médico ya tiene una consulta activa, la reutiliza. Si la agenda está vacía, recrea los datos con `npx supabase db reset`.
+- `signos` muestra las lecturas guardadas de la consulta activa, con su alerta y si están pendientes o validadas.
+- `validar` hace que el médico valide las lecturas pendientes (`POST /consultas/{id}/signos/validar`).
+
+**Con Docker Compose:** `npm run docker:iot` arranca el simulador en un contenedor. Lee estas variables del `.env` de la raíz del repositorio (no se sube a Git):
+
+| Variable                | Para qué                                   | Por defecto |
+| ----------------------- | ------------------------------------------ | ----------- |
+| `ESCENARIO`             | Escenario de demo                          | `normal`    |
+| `IOT_ENVIAR`            | `true` para enviar las lecturas a core-api | `false`     |
+| `IOT_CORE_API_EMAIL`    | Usuario demo                               | vacío       |
+| `IOT_CORE_API_PASSWORD` | Contraseña del usuario demo                | vacío       |
 
 ## Escenarios de demo
 
