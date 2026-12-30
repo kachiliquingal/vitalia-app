@@ -269,3 +269,30 @@ def test_post_rechaza_lectura_con_fecha_futura_y_no_bloquea_la_validacion(
     validacion = client.post(f"/consultas/{consulta_id}/signos/validar", headers=headers)
     assert validacion.status_code == 200
     assert validacion.json()["validadas"] == 1
+
+
+def test_lectura_adelantada_dentro_de_la_tolerancia_se_valida_de_inmediato(
+    entorno_signos: tuple[TestClient, _ValidadorConsultaMemoria],
+) -> None:
+    """El reloj del equipo va 2 min adelantado: se acepta y el médico la valida al instante."""
+    client, validador = entorno_signos
+    medico_id = uuid4()
+    consulta_id = uuid4()
+    validador.registrar(consulta_id, medico_id, estado="en_curso")
+    headers = {"Authorization": f"Bearer {_jwt_valido(medico_id)}"}
+
+    adelantada = client.post(
+        f"/consultas/{consulta_id}/signos",
+        headers=headers,
+        json={
+            "medida_en": (datetime.now(UTC) + timedelta(minutes=2)).isoformat(),
+            "origen": "simulado",
+            "temperatura_c": 38.4,
+        },
+    )
+    assert adelantada.status_code == 201
+
+    validacion = client.post(f"/consultas/{consulta_id}/signos/validar", headers=headers)
+    assert validacion.status_code == 200
+    assert validacion.json()["validadas"] == 1
+    assert validacion.json()["lecturas"][0]["validada_en"] is not None

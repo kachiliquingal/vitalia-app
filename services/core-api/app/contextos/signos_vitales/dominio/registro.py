@@ -147,7 +147,9 @@ class RegistroSignosVitales:
             raise LecturaInvalidaError(
                 "La fecha de validación debe incluir zona horaria.", campo="validada_en"
             )
-        if cuando < self._lectura.medida_en:
+        # Misma tolerancia que al registrar: una lectura aceptada con el reloj del equipo
+        # algo adelantado no debe bloquear la validación hasta que la hora la alcance.
+        if cuando + TOLERANCIA_RELOJ < self._lectura.medida_en:
             raise LecturaInvalidaError(
                 "La validación no puede ser anterior a la medición.", campo="validada_en"
             )
