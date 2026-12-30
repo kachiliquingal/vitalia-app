@@ -384,3 +384,122 @@ def test_bloquea_guardado_incompleto_propaga_rollback_y_aisla_entre_medicos(
     item_id = creada.json()["id"]
     borrada = client.delete(f"/consultas/{consulta.id}/receta/{item_id}", headers=headers_a)
     assert borrada.status_code == 204
+
+
+def test_no_permite_editar_consulta_guardada_ni_cancelada_pero_si_consultar(
+    entorno_cierre: tuple[
+        TestClient,
+        _RepoConsultasMemoria,
+        _LectorAlergiasMemoria,
+        _PurgadorMemoria,
+        _UnidadGuardadoMemoria,
+    ],
+) -> None:
+    client, repo_consultas, lector_alergias, _, _ = entorno_cierre
+    medico_id = uuid4()
+    paciente_id = uuid4()
+    consulta = _consulta_en_dialogo(medico_id, paciente_id)
+    repo_consultas.agregar(consulta)
+    lector_alergias.por_paciente[paciente_id] = ["Penicilina"]
+    headers = {"Authorization": f"Bearer {_jwt_valido(medico_id)}"}
+
+    # Crear resumen y receta mientras la consulta está editable
+    client.put(
+        f"/consultas/{consulta.id}/resumen",
+        headers=headers,
+        json={
+            "motivo_sintomas": "Fiebre",
+            "diagnostico": "Faringitis",
+            "diagnostico_origen": "manual",
+            "indicaciones": "Reposo",
+        },
+    )
+    resp_item = client.post(
+        f"/consultas/{consulta.id}/receta",
+        headers=headers,
+        json={
+            "medicamento": "Amoxicilina",
+            "frecuencia": "Cada 8 horas",
+            "duracion": "7 días",
+        },
+    )
+    item_id = resp_item.json()["id"]
+
+    # Pasar la consulta a GUARDADA
+    repo_consultas.agregar(
+        Consulta.reconstruir(
+            id=consulta.id,
+            medico_id=MedicoId(medico_id),
+            paciente_id=PacienteId(paciente_id),
+            estado=EstadoConsulta.GUARDADA,
+            modo=ModoConsulta.INTERPRETE,
+            programada_para=None,
+            iniciada_en=datetime.now(UTC) - timedelta(minutes=10),
+            guardada_en=datetime.now(UTC),
+            nota_clinica=None,
+            creado_en=datetime.now(UTC) - timedelta(minutes=10),
+        )
+    )
+
+    # Los GET siguen permitidos en consulta guardada
+    assert client.get(f"/consultas/{consulta.id}/resumen", headers=headers).status_code == 200
+    assert client.get(f"/consultas/{consulta.id}/receta", headers=headers).status_code == 200
+
+    # Todas las modificaciones deben devolver 409 consulta_no_activa
+    peticiones_bloqueadas = [
+        client.post(
+            f"/consultas/{consulta.id}/resumen/borrador",
+            headers=headers,
+            json={
+                "turnos": [{"orden": 1, "hablante": "medico", "idioma": "espanol", "texto": "Hola"}]
+            },
+        ),
+        client.put(
+            f"/consultas/{consulta.id}/resumen",
+            headers=headers,
+            json={"motivo_sintomas": "CAMBIADO"},
+        ),
+        client.post(f"/consultas/{consulta.id}/resumen/confirmar", headers=headers),
+        client.post(f"/consultas/{consulta.id}/resumen/confirmar-alergias", headers=headers),
+        client.post(
+            f"/consultas/{consulta.id}/receta",
+            headers=headers,
+            json={"medicamento": "Paracetamol", "frecuencia": "Cada 8 h", "duracion": "3 días"},
+        ),
+        client.post(
+            f"/consultas/{consulta.id}/receta/{item_id}/aceptar-alerta",
+            headers=headers,
+        ),
+        client.delete(f"/consultas/{consulta.id}/receta/{item_id}", headers=headers),
+        client.post(
+            f"/consultas/{consulta.id}/entrega",
+            headers=headers,
+            json={"idioma_entrega": "espanol"},
+        ),
+    ]
+    for resp in peticiones_bloqueadas:
+        assert resp.status_code == 409
+        assert resp.json()["error"]["codigo"] == "consulta_no_activa"
+
+    # También bloquea edición sobre consulta CANCELADA
+    consulta_cancelada = Consulta.reconstruir(
+        id=ConsultaId(uuid4()),
+        medico_id=MedicoId(medico_id),
+        paciente_id=PacienteId(paciente_id),
+        estado=EstadoConsulta.CANCELADA,
+        modo=ModoConsulta.MISMO_IDIOMA,
+        programada_para=None,
+        iniciada_en=None,
+        guardada_en=None,
+        nota_clinica=None,
+        creado_en=datetime.now(UTC) - timedelta(minutes=5),
+    )
+    repo_consultas.agregar(consulta_cancelada)
+
+    resp_cancelada = client.put(
+        f"/consultas/{consulta_cancelada.id}/resumen",
+        headers=headers,
+        json={"motivo_sintomas": "Intento en cancelada"},
+    )
+    assert resp_cancelada.status_code == 409
+    assert resp_cancelada.json()["error"]["codigo"] == "consulta_no_activa"
