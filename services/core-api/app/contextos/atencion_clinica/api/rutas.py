@@ -17,6 +17,7 @@ from app.contextos.atencion_clinica.api.esquemas import (
     IniciarConsultaProgramadaRequest,
     ProgramarConsultaRequest,
 )
+from app.contextos.atencion_clinica.api.rutas_cierre import router_cierre
 from app.contextos.atencion_clinica.aplicacion.servicios import (
     DatosProgramarConsulta,
     ServicioAtencionClinica,
@@ -155,3 +156,6 @@ def cancelar_consulta(
     """Cancela una consulta aún no guardada."""
     consulta = servicio.cancelar_consulta(MedicoId(medico_auth.id), ConsultaId(consulta_id))
     return ConsultaResponse.desde_dominio(consulta)
+
+
+router_consultas.include_router(router_cierre)
