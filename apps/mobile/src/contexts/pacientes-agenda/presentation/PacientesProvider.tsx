@@ -185,7 +185,7 @@ export function PacientesProvider({
         sexo: exp.paciente.sexo,
         telefonoEmergencia: exp.paciente.telefono_emergencia ?? '',
         idioma: exp.paciente.idioma,
-        grupoSanguineo: exp.paciente.grupo_sanguineo ?? 'O+',
+        grupoSanguineo: exp.paciente.grupo_sanguineo ?? '',
         pesoKgTexto: exp.paciente.peso_kg !== null ? String(exp.paciente.peso_kg) : '',
         tallaMTexto: exp.paciente.talla_m !== null ? String(exp.paciente.talla_m) : '',
         alergias: alergiasLista,
@@ -239,7 +239,7 @@ export function PacientesProvider({
       peso_kg: peso !== null && !Number.isNaN(peso) ? peso : null,
       talla_m: talla !== null && !Number.isNaN(talla) ? talla : null,
       consentimiento_audio: true,
-      consentimiento_audio_en: ahoraIso,
+      consentimiento_audio_en: pacienteExistente?.consentimiento_audio_en ?? ahoraIso,
       creado_en: pacienteExistente?.creado_en ?? ahoraIso,
     };
 

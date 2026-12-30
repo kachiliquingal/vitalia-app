@@ -190,7 +190,9 @@ export function NuevoPacienteConsentimientoScreen() {
                       onPress={() => setSelectorGrupoAbierto((prev) => !prev)}
                       className="flex-row items-center justify-between rounded-row border border-edge bg-surface px-3.5 py-3"
                     >
-                      <Text className="text-base text-ink">{borradorRegistro.grupoSanguineo}</Text>
+                      <Text className="text-base text-ink" numberOfLines={1}>
+                        {borradorRegistro.grupoSanguineo || 'Sin reg.'}
+                      </Text>
                       <ChevronDown color={colors.textMuted} size={18} />
                     </Pressable>
                   </View>
@@ -229,13 +231,14 @@ export function NuevoPacienteConsentimientoScreen() {
                 {selectorGrupoAbierto ? (
                   <View className="flex-row flex-wrap gap-2 rounded-row border border-edge bg-canvas p-2.5">
                     {GRUPOS_SANGUINEOS.map((grupo) => {
-                      const activo = grupo === borradorRegistro.grupoSanguineo;
+                      const valor = grupo === 'Sin registro' ? '' : grupo;
+                      const activo = valor === borradorRegistro.grupoSanguineo;
                       return (
                         <Pressable
                           key={grupo}
                           accessibilityRole="button"
                           onPress={() => {
-                            actualizarBorrador({ grupoSanguineo: grupo });
+                            actualizarBorrador({ grupoSanguineo: valor });
                             setSelectorGrupoAbierto(false);
                           }}
                           className={

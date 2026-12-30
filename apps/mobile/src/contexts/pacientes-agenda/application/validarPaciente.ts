@@ -8,7 +8,17 @@ import type { IdiomaTipo, IsoDateString } from '@shared/kernel';
 /** Texto obligatorio aprobado en Acta 03 y PF-34 (LOPDP). */
 export const MENSAJE_CONSENTIMIENTO_OBLIGATORIO = 'Sin esta autorización no se puede usar VITALIA+';
 
-export const GRUPOS_SANGUINEOS = ['O+', 'O-', 'A+', 'A-', 'B+', 'B-', 'AB+', 'AB-'] as const;
+export const GRUPOS_SANGUINEOS = [
+  'Sin registro',
+  'O+',
+  'O-',
+  'A+',
+  'A-',
+  'B+',
+  'B-',
+  'AB+',
+  'AB-',
+] as const;
 
 export const ALERGIAS_COMUNES = ['Penicilina'] as const;
 export const ENFERMEDADES_CRONICAS_COMUNES = ['Hipertensión', 'Diabetes', 'Asma'] as const;
@@ -51,7 +61,7 @@ export const BORRADOR_PACIENTE_INICIAL: BorradorNuevoPaciente = {
   sexo: 'masculino',
   telefonoEmergencia: '',
   idioma: 'kichwa',
-  grupoSanguineo: 'O+',
+  grupoSanguineo: '',
   pesoKgTexto: '',
   tallaMTexto: '',
   alergias: [],
@@ -171,14 +181,14 @@ export function validarDatosBasicosPaciente(
   return { valido: true, mensajeError: null };
 }
 
-/** Parsea número decimal aceptando coma o punto. */
+/** Parsea número decimal aceptando coma o punto y redondeando a 2 decimales (como core-api). */
 export function parsearDecimalOpcional(texto: string): number | null {
   const limpio = texto.trim().replace(',', '.');
   if (!limpio) {
     return null;
   }
   const numero = Number(limpio);
-  return Number.isFinite(numero) ? numero : Number.NaN;
+  return Number.isFinite(numero) ? Math.round(numero * 100) / 100 : Number.NaN;
 }
 
 /** Valida Paso 2 (`NuevoPacienteConsentimientoScreen · 08`), incluyendo regla LOPDP obligatoria. */
