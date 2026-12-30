@@ -1,6 +1,7 @@
 """Agregado RegistroSignosVitales: una lectura asociada a una consulta.
 
-Al registrarse calcula sus alertas y anota LecturaRegistrada (siempre) y un
+Al registrarse rechaza las lecturas con fecha futura (más allá de una tolerancia
+de reloj), calcula sus alertas y anota LecturaRegistrada (siempre) y un
 AlertaDeSignosEmitida por cada alerta. Solo el médico de la consulta puede
 validarla, una sola vez y no antes de la medición. El estado se expone como
 propiedades de solo lectura: solo cambia a través de los métodos del agregado.
@@ -8,7 +9,7 @@ Los eventos se acumulan y la capa de aplicación los publica con
 `extraer_eventos()` después de guardarlo.
 """
 
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
 from app.compartido.eventos import EventoDominio
@@ -25,6 +26,9 @@ from app.contextos.signos_vitales.dominio.eventos import (
     SignosVitalesValidados,
 )
 from app.contextos.signos_vitales.dominio.lectura import Lectura
+
+# Margen para diferencias de reloj entre el equipo que mide y el servidor.
+TOLERANCIA_RELOJ = timedelta(minutes=5)
 
 
 class RegistroSignosVitales:
@@ -76,8 +80,24 @@ class RegistroSignosVitales:
         medico_id: MedicoId,
         lectura: Lectura,
         id: UUID | None = None,
+        ahora: datetime | None = None,
     ) -> "RegistroSignosVitales":
-        """Crea el registro, evalúa sus alertas y anota sus eventos."""
+        """Crea el registro, evalúa sus alertas y anota sus eventos.
+
+        Rechaza la lectura si `medida_en` está en el futuro respecto de `ahora`
+        (por defecto, la hora actual) más `TOLERANCIA_RELOJ`. Sin esta regla, una
+        lectura mal fechada impediría validar después las lecturas de la consulta.
+        """
+        momento = ahora or datetime.now(UTC)
+        if momento.tzinfo is None:
+            raise LecturaInvalidaError(
+                "La hora de referencia debe incluir zona horaria.", campo="ahora"
+            )
+        if lectura.medida_en > momento + TOLERANCIA_RELOJ:
+            raise LecturaInvalidaError(
+                "La fecha y hora de la lectura no puede estar en el futuro.",
+                campo="medida_en",
+            )
         registro = cls(
             id=id or nuevo_uuid(),
             consulta_id=consulta_id,

@@ -151,3 +151,47 @@ def test_el_estado_del_registro_es_de_solo_lectura(atributo: str) -> None:
 
     with pytest.raises(AttributeError):
         setattr(registro, atributo, None)
+
+
+def lectura_en(medida_en: datetime) -> Lectura:
+    return Lectura(medida_en=medida_en, origen=Origen.MANUAL, spo2_pct=97)
+
+
+def test_rechaza_una_lectura_con_fecha_futura() -> None:
+    lectura = lectura_en(AHORA + timedelta(hours=1))
+
+    with pytest.raises(LecturaInvalidaError) as error:
+        RegistroSignosVitales.registrar(CONSULTA, MEDICO, lectura, ahora=AHORA)
+
+    assert error.value.detalle == {"campo": "medida_en"}
+
+
+def test_acepta_diferencias_de_reloj_dentro_de_la_tolerancia() -> None:
+    lectura = lectura_en(AHORA + timedelta(minutes=5))
+
+    registro = RegistroSignosVitales.registrar(CONSULTA, MEDICO, lectura, ahora=AHORA)
+
+    assert registro.lectura.medida_en == AHORA + timedelta(minutes=5)
+
+
+def test_rechaza_lo_que_pasa_la_tolerancia_por_un_segundo() -> None:
+    lectura = lectura_en(AHORA + timedelta(minutes=5, seconds=1))
+
+    with pytest.raises(LecturaInvalidaError):
+        RegistroSignosVitales.registrar(CONSULTA, MEDICO, lectura, ahora=AHORA)
+
+
+def test_sin_hora_de_referencia_usa_la_hora_actual() -> None:
+    futura = lectura_en(datetime.now(UTC) + timedelta(days=365))
+
+    with pytest.raises(LecturaInvalidaError):
+        RegistroSignosVitales.registrar(CONSULTA, MEDICO, futura)
+
+
+def test_la_hora_de_referencia_exige_zona_horaria() -> None:
+    with pytest.raises(LecturaInvalidaError) as error:
+        RegistroSignosVitales.registrar(
+            CONSULTA, MEDICO, lectura_en(AHORA), ahora=datetime(2026, 12, 27, 15, 0)
+        )
+
+    assert error.value.detalle == {"campo": "ahora"}

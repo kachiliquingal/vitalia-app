@@ -166,8 +166,9 @@ components:
     LecturaInvalida:
       description: |
         La lectura no cumple el esquema (`validacion_invalida`) o el dominio la rechaza
-        (`lectura_invalida`), por ejemplo sin ningún signo o con la sistólica menor o igual
-        que la diastólica. En `lectura_invalida`, `detalle.campo` indica el campo.
+        (`lectura_invalida`), por ejemplo sin ningún signo, con la sistólica menor o igual
+        que la diastólica o con `medida_en` en el futuro (se tolera hasta 5 minutos de
+        diferencia de reloj). En `lectura_invalida`, `detalle.campo` indica el campo.
       content:
         application/json:
           schema:

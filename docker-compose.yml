@@ -76,6 +76,10 @@ services:
       CORE_API_URL: http://core-api:8000
       INTERVALO_SEG: '2'
       ESCENARIO: ${ESCENARIO:-normal}
+      # Envío a core-api (PF-94): credenciales del usuario demo desde el .env de la raíz
+      ENVIAR: ${IOT_ENVIAR:-false}
+      CORE_API_EMAIL: ${IOT_CORE_API_EMAIL:-}
+      CORE_API_PASSWORD: ${IOT_CORE_API_PASSWORD:-}
     depends_on:
       core-api:
         condition: service_healthy
