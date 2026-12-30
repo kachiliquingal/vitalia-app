@@ -86,7 +86,8 @@ class ClienteCoreApi:
         token = respuesta.json().get("access_token") if respuesta.status_code == 200 else None
         if not token:
             raise CredencialesInvalidas(
-                f"No se pudo iniciar sesión como {self._email}: {_mensaje_error(respuesta)}."
+                f"No se pudo iniciar sesión como {self._email}: "
+                f"{_mensaje_error(respuesta).rstrip('.')}."
             )
         self._token = token
 
@@ -129,3 +130,37 @@ class ClienteCoreApi:
             self._consulta_id = None
             raise SinConsultaActiva(_mensaje_error(respuesta))
         raise CoreApiNoDisponible(f"Respuesta inesperada: {_mensaje_error(respuesta)}.")
+
+    # --- Consultas de apoyo para la prueba de punta a punta (`python -m iot_sim.demo`) ---
+
+    def _json(self, respuesta: httpx.Response, *esperados: int) -> Any:
+        if respuesta.status_code not in esperados:
+            raise ErrorCoreApi(_mensaje_error(respuesta))
+        return respuesta.json()
+
+    def obtener_consulta_activa(self) -> dict[str, Any] | None:
+        """La consulta en curso o en diálogo del médico, o `None` si no tiene."""
+        respuesta = self._con_sesion("GET", "/consultas/activa")
+        if respuesta.status_code == 404:
+            return None
+        return self._json(respuesta, 200)
+
+    def listar_agenda(self) -> list[dict[str, Any]]:
+        """Consultas de hoy del médico (`GET /agenda`)."""
+        return self._json(self._con_sesion("GET", "/agenda"), 200)
+
+    def iniciar_consulta(self, consulta_id: str) -> dict[str, Any]:
+        """Pasa una consulta programada a `en_curso` (`POST /consultas/{id}/iniciar`)."""
+        return self._json(self._con_sesion("POST", f"/consultas/{consulta_id}/iniciar"), 200)
+
+    def obtener_paciente(self, paciente_id: str) -> dict[str, Any]:
+        return self._json(self._con_sesion("GET", f"/pacientes/{paciente_id}"), 200)
+
+    def listar_signos(self, consulta_id: str) -> list[dict[str, Any]]:
+        """Lecturas guardadas de la consulta, de la más antigua a la más reciente."""
+        return self._json(self._con_sesion("GET", f"/consultas/{consulta_id}/signos"), 200)
+
+    def validar_signos(self, consulta_id: str) -> dict[str, Any]:
+        """El médico valida las lecturas pendientes (`POST .../signos/validar`)."""
+        ruta = f"/consultas/{consulta_id}/signos/validar"
+        return self._json(self._con_sesion("POST", ruta), 200)

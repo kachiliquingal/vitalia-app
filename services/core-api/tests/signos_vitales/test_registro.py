@@ -17,7 +17,10 @@ from app.contextos.signos_vitales.dominio.eventos import (
     SignosVitalesValidados,
 )
 from app.contextos.signos_vitales.dominio.lectura import Lectura, Origen, PresionArterial
-from app.contextos.signos_vitales.dominio.registro import RegistroSignosVitales
+from app.contextos.signos_vitales.dominio.registro import (
+    TOLERANCIA_RELOJ,
+    RegistroSignosVitales,
+)
 
 AHORA = datetime(2026, 12, 27, 15, 0, tzinfo=UTC)
 CONSULTA = ConsultaId(uuid4())
@@ -130,9 +133,27 @@ def test_la_validacion_no_puede_ser_anterior_a_la_medicion() -> None:
     registro = registrar(temperatura_c=37.0)
 
     with pytest.raises(LecturaInvalidaError, match="anterior a la medición"):
-        registro.validar(MEDICO, AHORA - timedelta(seconds=1))
+        registro.validar(MEDICO, AHORA - TOLERANCIA_RELOJ - timedelta(seconds=1))
 
     assert not registro.esta_validado
+
+
+def test_una_lectura_adelantada_dentro_de_la_tolerancia_se_puede_validar() -> None:
+    """El equipo marcó la lectura 2 min por delante del servidor: no bloquea la validación."""
+    registro = registrar(temperatura_c=37.0)
+    cuando = AHORA - timedelta(minutes=2)
+
+    registro.validar(MEDICO, cuando)
+
+    assert registro.validada_en == cuando
+
+
+def test_se_puede_validar_justo_en_el_limite_de_la_tolerancia() -> None:
+    registro = registrar(temperatura_c=37.0)
+
+    registro.validar(MEDICO, AHORA - TOLERANCIA_RELOJ)
+
+    assert registro.esta_validado
 
 
 def test_se_puede_validar_en_el_mismo_instante_de_la_medicion() -> None:
