@@ -5,6 +5,7 @@ description = "VITALIA+ · servicio de IA: voz a texto, traducción, resumen y v
 requires-python = ">=3.12"
 dependencies = [
     "fastapi>=0.115",
+    "faster-whisper>=1.1",
     "google-genai>=1.0",
     "huggingface-hub>=0.26",
     "pydantic-settings>=2.6",
