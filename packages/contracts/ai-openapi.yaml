@@ -138,11 +138,21 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/RespuestaError'
-              example:
-                error:
-                  codigo: modelo_no_disponible
-                  mensaje: El modelo local de transcripción o Redis no está disponible.
-                  detalle: null
+              examples:
+                modelo_no_disponible:
+                  summary: Modelo local Faster-Whisper no disponible en /models
+                  value:
+                    error:
+                      codigo: modelo_no_disponible
+                      mensaje: El modelo local de transcripción no está disponible.
+                      detalle: null
+                redis_no_disponible:
+                  summary: Almacén de Audio Temporal en Redis no disponible
+                  value:
+                    error:
+                      codigo: servicio_no_disponible
+                      mensaje: El almacén de Audio Temporal en Redis no está disponible.
+                      detalle: null
 
   /traducir:
     post:
