@@ -3,7 +3,7 @@ import re
 from typing import Protocol
 
 from redis import Redis
-from redis.exceptions import RedisError
+from redis.exceptions import RedisError, ResponseError
 
 from app.config import ConfiguracionAI, obtener_configuracion
 from app.contratos import PATRON_AUDIO_TEMPORAL_REF
@@ -39,6 +39,12 @@ class LectorAudioTemporalRedis:
 
         try:
             contenido = self._cliente.get(audio_ref)
+        except ResponseError as exc:
+            if "WRONGTYPE" in str(exc).upper():
+                logger.warning("Tipo de valor invalido en Redis al leer Audio Temporal.")
+                raise ErrorAudioTemporalInvalido() from exc
+            logger.warning("Fallo de conexion con Redis al leer Audio Temporal.")
+            raise ErrorAlmacenAudioNoDisponible() from exc
         except RedisError as exc:
             # Nunca se registran credenciales de REDIS_URL, referencias ni bytes de audio.
             logger.warning("Fallo de conexion con Redis al leer Audio Temporal.")
@@ -51,6 +57,11 @@ class LectorAudioTemporalRedis:
             raise ErrorAudioTemporalInvalido()
 
         return bytes(contenido)
+
+    def cerrar(self) -> None:
+        cerrador = getattr(self._cliente, "close", None)
+        if callable(cerrador):
+            cerrador()
 
 
 def crear_cliente_redis_bytes(config: ConfiguracionAI | None = None) -> Redis:
