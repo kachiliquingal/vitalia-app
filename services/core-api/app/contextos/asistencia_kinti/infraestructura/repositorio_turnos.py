@@ -4,7 +4,7 @@ from sqlalchemy import func, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.compartido.errores import ConflictoError, NoEncontradoError, ReglaNegocioError
+from app.compartido.errores import ConflictoError, NoEncontradoError, ErrorAplicacion
 from app.compartido.ids import ConsultaId, MedicoId
 from app.contextos.asistencia_kinti.dominio.turno import (
     HablanteTurno,
@@ -125,9 +125,12 @@ class ValidadorConsultaActivaSQLAlchemy:
             raise NoEncontradoError("Consulta no encontrada.")
         estado = str(fila["estado"])
         if estado not in ESTADOS_ESCUCHA:
-            raise ReglaNegocioError(
-                f"No se pueden registrar turnos cuando la consulta está en estado '{estado}'.",
+            raise ErrorAplicacion(
+                mensaje=(
+                    f"No se pueden registrar turnos cuando la consulta está en estado '{estado}'."
+                ),
                 codigo="consulta_no_activa",
+                status_code=409,
             )
         return str(fila["modo"])
 
@@ -146,3 +149,44 @@ class ValidadorConsultaActivaSQLAlchemy:
         )
         if fila is None:
             raise NoEncontradoError("Consulta no encontrada.")
+
+
+SQL_IDENTIFICADORES_POR_CONSULTA = text(
+    """
+    SELECT p.nombres, p.cedula, p.telefono_emergencia AS telefono
+    FROM public.consultas c
+    JOIN public.pacientes p
+      ON p.id = c.paciente_id
+     AND p.medico_id = c.medico_id
+    WHERE c.id = :consulta_id
+      AND c.medico_id = :medico_id
+    """
+)
+
+
+class LectorIdentificadoresKintiSQLAlchemy:
+    """Lee en solo lectura los datos del paciente para anonimización LOPDP antes de IA."""
+
+    def __init__(self, sesion: Session) -> None:
+        self._sesion = sesion
+
+    def obtener_identificadores(
+        self,
+        medico_id: MedicoId,
+        consulta_id: ConsultaId,
+    ) -> dict[str, str | None] | None:
+        fila = (
+            self._sesion.execute(
+                SQL_IDENTIFICADORES_POR_CONSULTA,
+                {"consulta_id": consulta_id, "medico_id": medico_id},
+            )
+            .mappings()
+            .first()
+        )
+        if fila is None:
+            return None
+        return {
+            "nombres": fila["nombres"],
+            "cedula": fila["cedula"],
+            "telefono": fila["telefono"],
+        }

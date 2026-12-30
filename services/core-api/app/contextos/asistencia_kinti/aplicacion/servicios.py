@@ -20,6 +20,7 @@ from app.contextos.asistencia_kinti.dominio.puertos import (
     TranscriptorPort,
     ValidadorConsultaActivaPort,
 )
+from app.contextos.asistencia_kinti.dominio.puertos_ia import LectorIdentificadoresKintiPort
 from app.contextos.asistencia_kinti.dominio.turno import (
     HablanteTurno,
     IdiomaTurno,
@@ -67,6 +68,7 @@ class ServicioAsistenciaKinti:
         repo_turnos: RepositorioTurnos,
         validador_consulta: ValidadorConsultaActivaPort,
         bus_eventos: BusEventos | None = None,
+        lector_identificadores: LectorIdentificadoresKintiPort | None = None,
     ) -> None:
         self._audio = almacen_audio
         self._transcriptor = transcriptor
@@ -74,6 +76,7 @@ class ServicioAsistenciaKinti:
         self._turnos = repo_turnos
         self._validador = validador_consulta
         self._bus = bus_eventos or BusEventos()
+        self._lector_identificadores = lector_identificadores
 
     def dictar_texto(
         self,
@@ -106,6 +109,7 @@ class ServicioAsistenciaKinti:
         consulta_id: ConsultaId,
     ) -> list[Turno]:
         """Devuelve los turnos de una consulta del médico ordenados por orden."""
+        self._validador.verificar_pertenencia(medico_id, consulta_id)
         return self._turnos.listar_por_consulta(medico_id, consulta_id)
 
     def registrar_turno_desde_audio(
@@ -146,12 +150,13 @@ class ServicioAsistenciaKinti:
 
         texto_traducido: str | None = None
         if datos.traducir_a is not None and datos.traducir_a != datos.idioma:
-            traduccion = self._traductor.traducir(
+            texto_traducido = self._traducir_con_lopdp(
+                medico_id=medico_id,
+                consulta_id=consulta_id,
                 texto=texto_original,
                 idioma_origen=datos.idioma.value,
                 idioma_destino=datos.traducir_a.value,
             )
-            texto_traducido = traduccion.texto_traducido
 
         return self._persistir_turno(
             medico_id=medico_id,
@@ -181,12 +186,13 @@ class ServicioAsistenciaKinti:
         ):
             _validar_idioma_p0(datos.idioma)
             _validar_idioma_p0(datos.traducir_a)
-            traduccion = self._traductor.traducir(
+            texto_traducido = self._traducir_con_lopdp(
+                medico_id=medico_id,
+                consulta_id=consulta_id,
                 texto=datos.texto_original.strip(),
                 idioma_origen=datos.idioma.value,
                 idioma_destino=datos.traducir_a.value,
             )
-            texto_traducido = traduccion.texto_traducido
 
         return self._persistir_turno(
             medico_id=medico_id,
@@ -215,6 +221,35 @@ class ServicioAsistenciaKinti:
             )
         )
         return eliminadas
+
+    def _traducir_con_lopdp(
+        self,
+        *,
+        medico_id: MedicoId,
+        consulta_id: ConsultaId,
+        texto: str,
+        idioma_origen: str,
+        idioma_destino: str,
+    ) -> str:
+        identificadores = (
+            self._lector_identificadores.obtener_identificadores(medico_id, consulta_id)
+            if self._lector_identificadores is not None
+            else None
+        )
+        if identificadores is not None:
+            traduccion = self._traductor.traducir(
+                texto=texto,
+                idioma_origen=idioma_origen,
+                idioma_destino=idioma_destino,
+                identificadores_paciente=identificadores,
+            )
+        else:
+            traduccion = self._traductor.traducir(
+                texto=texto,
+                idioma_origen=idioma_origen,
+                idioma_destino=idioma_destino,
+            )
+        return traduccion.texto_traducido
 
     def _persistir_turno(
         self,
