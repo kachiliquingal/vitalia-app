@@ -6,6 +6,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { buildNavigationTheme } from '@app/navigation/navigationTheme';
 import { RootNavigator } from '@app/navigation/RootNavigator';
+import { MEDICO_MOCK, SESION_AUTH_MOCK } from '@contexts/cuenta-plan/infrastructure';
+import { CuentaPlanProvider } from '@contexts/cuenta-plan/presentation/CuentaPlanProvider';
 import { useAppTheme } from '@shared/theme';
 
 export default function App() {
@@ -13,9 +15,11 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
-      <NavigationContainer theme={buildNavigationTheme(isDark)}>
-        <RootNavigator />
-      </NavigationContainer>
+      <CuentaPlanProvider medicoInicial={MEDICO_MOCK} emailInicial={SESION_AUTH_MOCK.email}>
+        <NavigationContainer theme={buildNavigationTheme(isDark)}>
+          <RootNavigator />
+        </NavigationContainer>
+      </CuentaPlanProvider>
       <StatusBar style={isDark ? 'light' : 'dark'} />
     </SafeAreaProvider>
   );
