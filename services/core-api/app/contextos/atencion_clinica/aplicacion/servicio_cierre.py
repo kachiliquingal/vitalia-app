@@ -5,9 +5,10 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID
 
-from app.compartido.errores import NoEncontradoError, ReglaNegocioError
+from app.compartido.errores import ErrorAplicacion, NoEncontradoError, ReglaNegocioError
 from app.compartido.eventos import BusEventos
 from app.compartido.ids import ConsultaId, MedicoId
+from app.contextos.atencion_clinica.dominio.consulta import Consulta, EstadoConsulta
 from app.contextos.atencion_clinica.dominio.puertos import RepositorioConsultas
 from app.contextos.atencion_clinica.dominio.puertos_cierre import (
     ClienteIACierrePort,
@@ -23,6 +24,14 @@ from app.contextos.atencion_clinica.dominio.resumen_clinico import (
     IdiomaEntrega,
     OrigenDiagnostico,
     ResumenClinico,
+)
+
+ESTADOS_EDITABLES_CIERRE = frozenset(
+    {
+        EstadoConsulta.EN_CURSO,
+        EstadoConsulta.EN_DIALOGO,
+        EstadoConsulta.VALIDADA,
+    }
 )
 
 
@@ -86,6 +95,34 @@ class ServicioCierreClinico:
             raise NoEncontradoError("Resumen clínico no encontrado para esta consulta.")
         return resumen
 
+    def _exigir_consulta_editable(
+        self,
+        medico_id: MedicoId,
+        consulta_id: ConsultaId,
+    ) -> Consulta:
+        consulta = self._exigir_consulta(medico_id, consulta_id)
+        if consulta.estado not in ESTADOS_EDITABLES_CIERRE:
+            raise ErrorAplicacion(
+                mensaje=(
+                    "No se puede modificar el registro clínico cuando la consulta está en "
+                    f"estado '{consulta.estado.value}'."
+                ),
+                codigo="consulta_no_activa",
+                status_code=409,
+            )
+        return consulta
+
+    def _exigir_resumen_editable(
+        self,
+        medico_id: MedicoId,
+        consulta_id: ConsultaId,
+    ) -> ResumenClinico:
+        self._exigir_consulta_editable(medico_id, consulta_id)
+        resumen = self._resumenes.obtener_por_consulta(medico_id, consulta_id)
+        if resumen is None:
+            raise NoEncontradoError("Resumen clínico no encontrado para esta consulta.")
+        return resumen
+
     def obtener_resumen(self, medico_id: MedicoId, consulta_id: ConsultaId) -> ResumenClinico:
         return self._exigir_resumen(medico_id, consulta_id)
 
@@ -97,7 +134,7 @@ class ServicioCierreClinico:
         payload_ia: dict[str, Any],
     ) -> ResumenClinico:
         """Invoca services/ai (/resumen), guarda borrador solo lectura y purga audio en Redis."""
-        self._exigir_consulta(medico_id, consulta_id)
+        self._exigir_consulta_editable(medico_id, consulta_id)
         borrador = self._ia.generar_borrador(payload_ia)
         self._purgador.purgar_audio_consulta(consulta_id)
 
@@ -131,7 +168,7 @@ class ServicioCierreClinico:
         datos: DatosEditarResumen,
     ) -> ResumenClinico:
         """Crea o edita el resumen clínico conservando el borrador IA intacto."""
-        self._exigir_consulta(medico_id, consulta_id)
+        self._exigir_consulta_editable(medico_id, consulta_id)
         resumen = self._resumenes.obtener_por_consulta(medico_id, consulta_id)
         if resumen is None:
             resumen = ResumenClinico(
@@ -164,7 +201,7 @@ class ServicioCierreClinico:
         ahora: datetime | None = None,
     ) -> ResumenClinico:
         """Paso 1 de Validación Médica: confirma el contenido clínico."""
-        resumen = self._exigir_resumen(medico_id, consulta_id)
+        resumen = self._exigir_resumen_editable(medico_id, consulta_id)
         resumen.confirmar_resumen(medico_id=medico_id, cuando=ahora or datetime.now(UTC))
         guardado = self._resumenes.guardar(resumen)
         for evento in resumen.extraer_eventos():
@@ -179,7 +216,7 @@ class ServicioCierreClinico:
         ahora: datetime | None = None,
     ) -> ResumenClinico:
         """Paso 2 de Validación Médica: exige que toda alerta de alergia esté aceptada."""
-        resumen = self._exigir_resumen(medico_id, consulta_id)
+        resumen = self._exigir_resumen_editable(medico_id, consulta_id)
         lineas = self._receta.listar_por_consulta(medico_id, consulta_id)
         resumen.confirmar_alergias(
             medico_id=medico_id,
@@ -203,7 +240,7 @@ class ServicioCierreClinico:
         datos: DatosCrearRecetaItem,
     ) -> LineaReceta:
         """Registra una línea de receta contrastándola con las alergias activas del paciente."""
-        consulta = self._exigir_consulta(medico_id, consulta_id)
+        consulta = self._exigir_consulta_editable(medico_id, consulta_id)
         alergias = self._alergias.listar_alergias_activas(medico_id, consulta.paciente_id)
         linea = LineaReceta.crear(
             consulta_id=consulta_id,
@@ -225,7 +262,7 @@ class ServicioCierreClinico:
         consulta_id: ConsultaId,
         item_id: UUID,
     ) -> LineaReceta:
-        self._exigir_consulta(medico_id, consulta_id)
+        self._exigir_consulta_editable(medico_id, consulta_id)
         linea = self._receta.obtener_por_id(medico_id, consulta_id, item_id)
         if linea is None:
             raise NoEncontradoError("Línea de receta no encontrada.")
@@ -239,7 +276,7 @@ class ServicioCierreClinico:
         consulta_id: ConsultaId,
         item_id: UUID,
     ) -> None:
-        self._exigir_consulta(medico_id, consulta_id)
+        self._exigir_consulta_editable(medico_id, consulta_id)
         eliminada = self._receta.eliminar(medico_id, consulta_id, item_id)
         if not eliminada:
             raise NoEncontradoError("Línea de receta no encontrada.")
@@ -252,7 +289,7 @@ class ServicioCierreClinico:
         idioma_entrega: IdiomaEntrega,
     ) -> ResumenClinico:
         """Arma indicaciones + receta y traduce al idioma_entrega si es distinto a español."""
-        resumen = self._exigir_resumen(medico_id, consulta_id)
+        resumen = self._exigir_resumen_editable(medico_id, consulta_id)
         lineas = self._receta.listar_por_consulta(medico_id, consulta_id)
         texto_base = _construir_texto_entrega(resumen.indicaciones, lineas)
         if not texto_base:
