@@ -65,7 +65,9 @@ class ClienteIACierreHTTP:
         if resp.status_code >= 400:
             bloque = datos.get("error") if isinstance(datos, dict) else None
             codigo = (
-                str(bloque.get("codigo") or "error_ia") if isinstance(bloque, dict) else "error_ia"
+                str(bloque.get("codigo") or "error_ia")
+                if isinstance(bloque, dict)
+                else "error_ia"
             )
             mensaje = (
                 str(bloque.get("mensaje") or "Error en el servicio de IA.")
@@ -92,16 +94,17 @@ class ClienteIACierreHTTP:
         texto: str,
         idioma_origen: str,
         idioma_destino: str,
+        identificadores_paciente: dict[str, str | None] | None = None,
     ) -> str:
-        datos = self._post(
-            "/traducir",
-            {
-                "texto": texto,
-                "idioma_origen": idioma_origen,
-                "idioma_destino": idioma_destino,
-                "solo_catalogo": False,
-            },
-        )
+        payload: dict[str, Any] = {
+            "texto": texto,
+            "idioma_origen": idioma_origen,
+            "idioma_destino": idioma_destino,
+            "solo_catalogo": False,
+        }
+        if identificadores_paciente is not None:
+            payload["identificadores_paciente"] = identificadores_paciente
+        datos = self._post("/traducir", payload)
         traducido = datos.get("texto_traducido")
         if not isinstance(traducido, str) or not traducido.strip():
             raise ErrorAplicacion(

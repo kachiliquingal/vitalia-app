@@ -30,6 +30,7 @@ from app.contextos.atencion_clinica.infraestructura.cliente_ia_cierre import (
 )
 from app.contextos.atencion_clinica.infraestructura.repositorio_cierre import (
     LectorAlergiasPacienteSQLAlchemy,
+    LectorIdentificadoresPacienteSQLAlchemy,
     RepositorioRecetaSQLAlchemy,
     RepositorioResumenesSQLAlchemy,
     UnidadGuardadoConsultaSQLAlchemy,
@@ -54,6 +55,7 @@ def obtener_servicio_cierre(
         cliente_ia=ClienteIACierreHTTP.desde_configuracion(config),
         purgador_audio=PurgadorAudioRedis.desde_configuracion(config),
         unidad_guardado=UnidadGuardadoConsultaSQLAlchemy(sesion),
+        lector_identificadores=LectorIdentificadoresPacienteSQLAlchemy(sesion),
     )
 
 
