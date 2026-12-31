@@ -1,25 +1,994 @@
 openapi: 3.1.0
 info:
   title: VITALIA+ · API de core-api
-  version: 0.1.0
+  version: 0.2.0
   description: |
-    Contrato entre la app, los servicios y core-api.
+    Contrato completo entre la app móvil, el simulador IoT y `core-api`.
 
-    Define el formato de las lecturas de signos vitales (PF-41) y las rutas para
-    registrarlas, listarlas y validarlas en la consulta (PF-93). Regla del equipo
-    (GEN-08): el contrato no se cambia sin acuerdo de todos.
+    Incluye todos los contextos delimitados P0 (Cuenta y Plan, Pacientes y Agenda,
+    Atención Clínica con cierre transaccional, Signos Vitales y Asistencia Kinti
+    con puentes hacia `services/ai`). Regla del equipo (GEN-08): el contrato no se
+    cambia sin acuerdo de todos.
 
     Todas las rutas exigen el JWT de Supabase en `Authorization: Bearer <token>`,
-    salvo `/health` y `/auth/*`. Los errores siguen el formato estándar de core-api.
+    salvo `/health` y `/auth/registro`, `/auth/login` y `/auth/recuperar`.
+    Los errores siguen el formato estándar de `core-api`.
 servers:
   - url: http://localhost:8000
     description: core-api en local
 security:
   - bearerAuth: []
 tags:
+  - name: Plataforma
+    description: Salud del servicio e inspección del token JWT.
+  - name: Cuenta y Plan
+    description: Autenticación (Supabase Auth), perfil profesional del médico y cuota diaria.
+  - name: Pacientes y Agenda
+    description: Registro de pacientes con consentimiento LOPDP obligatorio, antecedentes y expediente HC.
+  - name: Atención Clínica
+    description: Agenda diaria, ciclo de vida de consulta, resumen clínico, receta, entrega hablada y guardado atómico.
+  - name: Asistencia Kinti
+    description: Dictado, turnos de escucha/diálogo, purga de audio temporal en Redis y puentes Plan B / voz Kichwa.
   - name: Signos Vitales
     description: Lecturas del simulador IoT, de sensores o del ingreso manual (contexto Signos Vitales).
+
 paths:
+  /health:
+    get:
+      tags: [Plataforma]
+      operationId: consultarSalud
+      summary: Verificar estado de core-api
+      security: []
+      responses:
+        '200':
+          description: Servicio operativo.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EstadoSalud'
+
+  /auth/yo:
+    get:
+      tags: [Plataforma]
+      operationId: obtenerSesionActual
+      summary: Inspeccionar la identidad del JWT autenticado
+      responses:
+        '200':
+          description: Datos mínimos del médico autenticado en el token.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MedicoAutenticado'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+
+  /auth/registro:
+    post:
+      tags: [Cuenta y Plan]
+      operationId: registrarMedicoAuth
+      summary: Registrar credenciales de médico en Supabase Auth
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CredencialesRequest'
+      responses:
+        '201':
+          description: Cuenta creada en Supabase Auth.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SesionAuthResponse'
+        '409':
+          $ref: '#/components/responses/Conflicto'
+        '422':
+          $ref: '#/components/responses/ReglaNegocioInvalida'
+
+  /auth/login:
+    post:
+      tags: [Cuenta y Plan]
+      operationId: iniciarSesionMedico
+      summary: Iniciar sesión y obtener JWT de Supabase Auth
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CredencialesRequest'
+      responses:
+        '200':
+          description: Sesión iniciada con `access_token` JWT.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SesionAuthResponse'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+
+  /auth/recuperar:
+    post:
+      tags: [Cuenta y Plan]
+      operationId: solicitarRecuperacionContrasena
+      summary: Solicitar correo de recuperación de contraseña
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecuperarContrasenaRequest'
+      responses:
+        '200':
+          description: Solicitud procesada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MensajeResponse'
+
+  /medicos/me:
+    get:
+      tags: [Cuenta y Plan]
+      operationId: obtenerPerfilMedico
+      summary: Consultar el perfil profesional del médico autenticado
+      responses:
+        '200':
+          description: Perfil profesional del médico.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MedicoResponse'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+    put:
+      tags: [Cuenta y Plan]
+      operationId: actualizarPerfilMedico
+      summary: Crear o actualizar el perfil profesional y pausa de silencio (2, 3 o 5 s)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActualizarPerfilMedicoRequest'
+      responses:
+        '200':
+          description: Perfil guardado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MedicoResponse'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '409':
+          $ref: '#/components/responses/Conflicto'
+        '422':
+          $ref: '#/components/responses/ReglaNegocioInvalida'
+
+  /cuota:
+    get:
+      tags: [Cuenta y Plan]
+      operationId: consultarCuotaDiaria
+      summary: Consultar cuota diaria en hora de Ecuador (única fuente de verdad)
+      responses:
+        '200':
+          description: Estado de la cuota diaria, premio +1 y bloqueo hasta las 00:00.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CuotaDiariaResponse'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+
+  /pacientes:
+    post:
+      tags: [Pacientes y Agenda]
+      operationId: crearPaciente
+      summary: Registrar un paciente con consentimiento de audio LOPDP obligatorio
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CrearPacienteRequest'
+      responses:
+        '201':
+          description: Paciente creado con `numero_hc` asignado automáticamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PacienteResponse'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '409':
+          $ref: '#/components/responses/Conflicto'
+        '422':
+          $ref: '#/components/responses/ReglaNegocioInvalida'
+    get:
+      tags: [Pacientes y Agenda]
+      operationId: listarPacientes
+      summary: Listar o buscar pacientes del médico autenticado
+      parameters:
+        - name: q
+          in: query
+          required: false
+          description: Filtro opcional por nombre, cédula o número de historia clínica (`HC-XXXX`).
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Lista de pacientes del médico autenticado.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PacienteResponse'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+
+  /pacientes/{paciente_id}:
+    parameters:
+      - $ref: '#/components/parameters/PacienteId'
+    get:
+      tags: [Pacientes y Agenda]
+      operationId: obtenerPaciente
+      summary: Obtener un paciente por id
+      responses:
+        '200':
+          description: Datos del paciente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PacienteResponse'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+    put:
+      tags: [Pacientes y Agenda]
+      operationId: actualizarPaciente
+      summary: Actualizar datos clínicos básicos de un paciente existente
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ActualizarPacienteRequest'
+      responses:
+        '200':
+          description: Paciente actualizado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PacienteResponse'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '409':
+          $ref: '#/components/responses/Conflicto'
+        '422':
+          $ref: '#/components/responses/ReglaNegocioInvalida'
+
+  /pacientes/{paciente_id}/antecedentes:
+    parameters:
+      - $ref: '#/components/parameters/PacienteId'
+    get:
+      tags: [Pacientes y Agenda]
+      operationId: listarAntecedentesPaciente
+      summary: Listar antecedentes activos (alergias, crónicas y medicación habitual)
+      responses:
+        '200':
+          description: Antecedentes del paciente.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AntecedenteResponse'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+    post:
+      tags: [Pacientes y Agenda]
+      operationId: agregarAntecedentePaciente
+      summary: Registrar un antecedente clínico del paciente
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CrearAntecedenteRequest'
+      responses:
+        '201':
+          description: Antecedente creado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AntecedenteResponse'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '422':
+          $ref: '#/components/responses/ReglaNegocioInvalida'
+
+  /pacientes/{paciente_id}/antecedentes/{antecedente_id}:
+    parameters:
+      - $ref: '#/components/parameters/PacienteId'
+      - $ref: '#/components/parameters/AntecedenteId'
+    delete:
+      tags: [Pacientes y Agenda]
+      operationId: eliminarAntecedentePaciente
+      summary: Eliminar o desactivar un antecedente del paciente
+      responses:
+        '204':
+          description: Antecedente eliminado.
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+
+  /pacientes/{paciente_id}/expediente:
+    parameters:
+      - $ref: '#/components/parameters/PacienteId'
+    get:
+      tags: [Pacientes y Agenda]
+      operationId: obtenerExpedientePaciente
+      summary: Consultar expediente clínico consolidado (perfil, antecedentes e historial)
+      responses:
+        '200':
+          description: Expediente clínico del paciente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExpedientePacienteResponse'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+
+  /agenda:
+    get:
+      tags: [Atención Clínica]
+      operationId: obtenerAgendaDia
+      summary: Listar consultas programadas del día en zona horaria America/Guayaquil
+      parameters:
+        - name: fecha
+          in: query
+          required: false
+          description: Fecha YYYY-MM-DD en hora Ecuador (por defecto hoy).
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: Consultas programadas ordenadas por `programada_para`.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ElementoAgendaResponse'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+
+  /consultas:
+    post:
+      tags: [Atención Clínica]
+      operationId: programarConsulta
+      summary: Programar una consulta en la agenda
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProgramarConsultaRequest'
+      responses:
+        '201':
+          description: Consulta programada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsultaResponse'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '422':
+          $ref: '#/components/responses/ReglaNegocioInvalida'
+
+  /consultas/activa:
+    get:
+      tags: [Atención Clínica]
+      operationId: obtenerConsultaActiva
+      summary: Obtener la consulta activa actual del médico autenticado
+      responses:
+        '200':
+          description: Consulta activa (`en_curso`, `en_dialogo` o `validada`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsultaResponse'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/ConsultaNoEncontrada'
+
+  /consultas/iniciar:
+    post:
+      tags: [Atención Clínica]
+      operationId: iniciarConsultaDirecta
+      summary: Crear e iniciar una consulta validando consentimiento LOPDP, cuota y única activa
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IniciarConsultaDirectaRequest'
+      responses:
+        '201':
+          description: Consulta iniciada en estado `en_curso`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsultaResponse'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '409':
+          $ref: '#/components/responses/Conflicto'
+        '422':
+          $ref: '#/components/responses/ReglaNegocioInvalida'
+
+  /consultas/{consulta_id}:
+    parameters:
+      - $ref: '#/components/parameters/ConsultaId'
+    get:
+      tags: [Atención Clínica]
+      operationId: obtenerConsulta
+      summary: Consultar una atención por id
+      responses:
+        '200':
+          description: Estado actual de la consulta.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsultaResponse'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/ConsultaNoEncontrada'
+
+  /consultas/{consulta_id}/iniciar:
+    parameters:
+      - $ref: '#/components/parameters/ConsultaId'
+    post:
+      tags: [Atención Clínica]
+      operationId: iniciarConsultaProgramada
+      summary: Iniciar una consulta programada (`programada` -> `en_curso`)
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/IniciarConsultaProgramadaRequest'
+      responses:
+        '200':
+          description: Consulta iniciada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsultaResponse'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/ConsultaNoEncontrada'
+        '409':
+          $ref: '#/components/responses/Conflicto'
+        '422':
+          $ref: '#/components/responses/ReglaNegocioInvalida'
+
+  /consultas/{consulta_id}/dialogo:
+    parameters:
+      - $ref: '#/components/parameters/ConsultaId'
+    post:
+      tags: [Atención Clínica]
+      operationId: pasarConsultaADialogo
+      summary: Pasar una consulta de `en_curso` a `en_dialogo` (Diálogo de Cierre)
+      responses:
+        '200':
+          description: Consulta en diálogo de cierre.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsultaResponse'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/ConsultaNoEncontrada'
+        '422':
+          $ref: '#/components/responses/ReglaNegocioInvalida'
+
+  /consultas/{consulta_id}/cancelar:
+    parameters:
+      - $ref: '#/components/parameters/ConsultaId'
+    post:
+      tags: [Atención Clínica]
+      operationId: cancelarConsulta
+      summary: Cancelar una consulta aún no guardada
+      responses:
+        '200':
+          description: Consulta cancelada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ConsultaResponse'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/ConsultaNoEncontrada'
+        '422':
+          $ref: '#/components/responses/ReglaNegocioInvalida'
+
+  /consultas/{consulta_id}/resumen:
+    parameters:
+      - $ref: '#/components/parameters/ConsultaId'
+    get:
+      tags: [Atención Clínica]
+      operationId: obtenerResumenConsulta
+      summary: Consultar el resumen clínico de la consulta (permitido en cualquier estado)
+      responses:
+        '200':
+          description: Resumen clínico 1:1 de la consulta.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResumenClinicoResponse'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/ConsultaNoEncontrada'
+    put:
+      tags: [Atención Clínica]
+      operationId: editarResumenConsulta
+      summary: Crear o editar el resumen clínico conservando intacto el borrador IA
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EditarResumenRequest'
+      responses:
+        '200':
+          description: Resumen clínico actualizado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResumenClinicoResponse'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/ConsultaNoEncontrada'
+        '409':
+          $ref: '#/components/responses/ConsultaNoActiva'
+        '422':
+          $ref: '#/components/responses/ReglaNegocioInvalida'
+
+  /consultas/{consulta_id}/resumen/borrador:
+    parameters:
+      - $ref: '#/components/parameters/ConsultaId'
+    post:
+      tags: [Atención Clínica]
+      operationId: generarBorradorResumen
+      summary: Generar borrador clínico vía IA (anonimizado LOPDP) y purgar audio en Redis
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenerarBorradorRequest'
+      responses:
+        '201':
+          description: Borrador guardado en solo lectura y audio temporal purgado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResumenClinicoResponse'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/ConsultaNoEncontrada'
+        '409':
+          $ref: '#/components/responses/ConsultaNoActiva'
+        '503':
+          $ref: '#/components/responses/ServicioIANoDisponible'
+
+  /consultas/{consulta_id}/resumen/confirmar:
+    parameters:
+      - $ref: '#/components/parameters/ConsultaId'
+    post:
+      tags: [Atención Clínica]
+      operationId: confirmarResumenPaso1
+      summary: Validación Médica paso 1 (confirmar resumen y diagnóstico)
+      responses:
+        '200':
+          description: Paso 1 registrado (`resumen_confirmado_en`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResumenClinicoResponse'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/ConsultaNoEncontrada'
+        '409':
+          $ref: '#/components/responses/ConsultaNoActiva'
+
+  /consultas/{consulta_id}/resumen/confirmar-alergias:
+    parameters:
+      - $ref: '#/components/parameters/ConsultaId'
+    post:
+      tags: [Atención Clínica]
+      operationId: confirmarAlergiasPaso2
+      summary: Validación Médica paso 2 (exige cero alertas de alergia sin aceptar)
+      responses:
+        '200':
+          description: Paso 2 registrado (`alergias_confirmadas_en`).
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResumenClinicoResponse'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/ConsultaNoEncontrada'
+        '409':
+          $ref: '#/components/responses/ConsultaNoActiva'
+        '422':
+          $ref: '#/components/responses/ReglaNegocioInvalida'
+
+  /consultas/{consulta_id}/receta:
+    parameters:
+      - $ref: '#/components/parameters/ConsultaId'
+    get:
+      tags: [Atención Clínica]
+      operationId: listarRecetaConsulta
+      summary: Listar líneas de receta de la consulta
+      responses:
+        '200':
+          description: Líneas de tratamiento de la consulta.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/RecetaItemResponse'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/ConsultaNoEncontrada'
+    post:
+      tags: [Atención Clínica]
+      operationId: agregarRecetaItem
+      summary: Agregar medicamento contrastado automáticamente contra alergias activas
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CrearRecetaItemRequest'
+      responses:
+        '201':
+          description: Línea creada con bandera `alerta_alergia` evaluada.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecetaItemResponse'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/ConsultaNoEncontrada'
+        '409':
+          $ref: '#/components/responses/ConsultaNoActiva'
+        '422':
+          $ref: '#/components/responses/ReglaNegocioInvalida'
+
+  /consultas/{consulta_id}/receta/{item_id}/aceptar-alerta:
+    parameters:
+      - $ref: '#/components/parameters/ConsultaId'
+      - $ref: '#/components/parameters/RecetaItemId'
+    post:
+      tags: [Atención Clínica]
+      operationId: aceptarAlertaRecetaItem
+      summary: Aceptar explícitamente una alerta de alergia en una línea de receta
+      responses:
+        '200':
+          description: Alerta marcada como aceptada por el médico.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RecetaItemResponse'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '409':
+          $ref: '#/components/responses/ConsultaNoActiva'
+        '422':
+          $ref: '#/components/responses/ReglaNegocioInvalida'
+
+  /consultas/{consulta_id}/receta/{item_id}:
+    parameters:
+      - $ref: '#/components/parameters/ConsultaId'
+      - $ref: '#/components/parameters/RecetaItemId'
+    delete:
+      tags: [Atención Clínica]
+      operationId: eliminarRecetaItem
+      summary: Eliminar una línea de receta mientras la consulta siga editable
+      responses:
+        '204':
+          description: Línea eliminada.
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/NoEncontrado'
+        '409':
+          $ref: '#/components/responses/ConsultaNoActiva'
+
+  /consultas/{consulta_id}/entrega:
+    parameters:
+      - $ref: '#/components/parameters/ConsultaId'
+    post:
+      tags: [Atención Clínica]
+      operationId: prepararEntregaConsulta
+      summary: Generar `entrega_texto` traducido al `idioma_entrega` (sin PDF ni audio)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PrepararEntregaRequest'
+      responses:
+        '200':
+          description: Resumen actualizado con `entrega_texto`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResumenClinicoResponse'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/ConsultaNoEncontrada'
+        '409':
+          $ref: '#/components/responses/ConsultaNoActiva'
+        '422':
+          $ref: '#/components/responses/ReglaNegocioInvalida'
+        '503':
+          $ref: '#/components/responses/ServicioIANoDisponible'
+
+  /consultas/{consulta_id}/guardar:
+    parameters:
+      - $ref: '#/components/parameters/ConsultaId'
+    post:
+      tags: [Atención Clínica]
+      operationId: guardarConsultaAtomica
+      summary: Guardar consulta en una sola transacción (cierre, signos, cuota y purga Redis)
+      responses:
+        '200':
+          description: Consulta guardada atómicamente.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultadoGuardadoResponse'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/ConsultaNoEncontrada'
+        '409':
+          $ref: '#/components/responses/ConsultaNoActiva'
+        '422':
+          $ref: '#/components/responses/ReglaNegocioInvalida'
+
+  /dictado:
+    post:
+      tags: [Asistencia Kinti]
+      operationId: transcribirDictado
+      summary: Transcribir dictado clínico en español vía Redis temporal (sin guardar audio)
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [audio]
+              properties:
+                audio:
+                  type: string
+                  format: binary
+                formato_audio:
+                  $ref: '#/components/schemas/FormatoAudio'
+      responses:
+        '200':
+          description: Texto transcrito limpio.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DictadoResponse'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '422':
+          $ref: '#/components/responses/ReglaNegocioInvalida'
+        '503':
+          $ref: '#/components/responses/ServicioIANoDisponible'
+
+  /consultas/{consulta_id}/turnos:
+    parameters:
+      - $ref: '#/components/parameters/ConsultaId'
+    get:
+      tags: [Asistencia Kinti]
+      operationId: listarTurnosConsulta
+      summary: Listar turnos de transcripción y diálogo ordenados secuencialmente
+      responses:
+        '200':
+          description: Turnos de la consulta (solo texto).
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TurnoResponse'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/ConsultaNoEncontrada'
+    post:
+      tags: [Asistencia Kinti]
+      operationId: registrarTurnoTexto
+      summary: Registrar un turno de texto (diálogo o Plan B) con traducción opcional
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CrearTurnoTextoRequest'
+      responses:
+        '201':
+          description: Turno registrado.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TurnoResponse'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/ConsultaNoEncontrada'
+        '409':
+          $ref: '#/components/responses/ConsultaNoActiva'
+        '422':
+          $ref: '#/components/responses/ReglaNegocioInvalida'
+
+  /consultas/{consulta_id}/turnos/audio:
+    parameters:
+      - $ref: '#/components/parameters/ConsultaId'
+    post:
+      tags: [Asistencia Kinti]
+      operationId: registrarTurnoAudio
+      summary: Procesar fragmento de voz turno a turno vía Redis + IA y persistir solo texto
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [audio, hablante]
+              properties:
+                audio:
+                  type: string
+                  format: binary
+                hablante:
+                  $ref: '#/components/schemas/HablanteTurno'
+                tipo:
+                  $ref: '#/components/schemas/TipoTurno'
+                idioma:
+                  $ref: '#/components/schemas/IdiomaTipo'
+                formato_audio:
+                  $ref: '#/components/schemas/FormatoAudio'
+                traducir_a:
+                  $ref: '#/components/schemas/IdiomaTipo'
+                marca_sensor:
+                  type: string
+      responses:
+        '201':
+          description: Turno transcrito y persistido; audio temporal eliminado de Redis.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TurnoResponse'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/ConsultaNoEncontrada'
+        '409':
+          $ref: '#/components/responses/ConsultaNoActiva'
+        '422':
+          $ref: '#/components/responses/ReglaNegocioInvalida'
+        '503':
+          $ref: '#/components/responses/ServicioIANoDisponible'
+
+  /consultas/{consulta_id}/audio-temporal:
+    parameters:
+      - $ref: '#/components/parameters/ConsultaId'
+    delete:
+      tags: [Asistencia Kinti]
+      operationId: purgarAudioTemporal
+      summary: Purgar cualquier fragmento de audio temporal pendiente de la consulta en Redis
+      responses:
+        '200':
+          description: Cantidad de claves eliminadas en Redis.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AudioDescartadoResponse'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '404':
+          $ref: '#/components/responses/ConsultaNoEncontrada'
+
+  /frases:
+    get:
+      tags: [Asistencia Kinti]
+      operationId: listarFrasesPlanB
+      summary: Obtener catálogo clínico Plan B en Kichwa (puente hacia services/ai)
+      parameters:
+        - name: categoria
+          in: query
+          required: false
+          schema:
+            $ref: '#/components/schemas/CategoriaFrase'
+      responses:
+        '200':
+          description: Catálogo de frases clínicas español-kichwa.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CatalogoFrasesResponse'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '503':
+          $ref: '#/components/responses/ServicioIANoDisponible'
+
+  /voz:
+    post:
+      tags: [Asistencia Kinti]
+      operationId: sintetizarVozKichwa
+      summary: Sintetizar texto en Kichwa a WAV base64 (puente hacia services/ai)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SolicitudVozRequest'
+      responses:
+        '200':
+          description: Audio WAV 16 kHz en base64 sin persistencia en disco ni BD.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RespuestaVozResponse'
+        '401':
+          $ref: '#/components/responses/NoAutorizado'
+        '422':
+          $ref: '#/components/responses/ReglaNegocioInvalida'
+        '503':
+          $ref: '#/components/responses/ServicioIANoDisponible'
+
   /consultas/{consulta_id}/signos:
     parameters:
       - $ref: '#/components/parameters/ConsultaId'
@@ -83,6 +1052,7 @@ paths:
           $ref: '#/components/responses/NoAutorizado'
         '404':
           $ref: '#/components/responses/ConsultaNoEncontrada'
+
   /consultas/{consulta_id}/signos/validar:
     parameters:
       - $ref: '#/components/parameters/ConsultaId'
@@ -111,6 +1081,7 @@ paths:
           $ref: '#/components/responses/ConsultaNoEncontrada'
         '409':
           $ref: '#/components/responses/ConsultaNoActiva'
+
 components:
   securitySchemes:
     bearerAuth:
@@ -128,6 +1099,30 @@ components:
       schema:
         type: string
         format: uuid
+    PacienteId:
+      name: paciente_id
+      in: path
+      required: true
+      description: Id del paciente.
+      schema:
+        type: string
+        format: uuid
+    AntecedenteId:
+      name: antecedente_id
+      in: path
+      required: true
+      description: Id del antecedente clínico.
+      schema:
+        type: string
+        format: uuid
+    RecetaItemId:
+      name: item_id
+      in: path
+      required: true
+      description: Id de la línea de receta.
+      schema:
+        type: string
+        format: uuid
 
   responses:
     NoAutorizado:
@@ -141,6 +1136,17 @@ components:
               codigo: no_autorizado
               mensaje: Token de autenticación inválido o ausente.
               detalle: null
+    NoEncontrado:
+      description: El recurso no existe o pertenece a otro médico (`no_encontrado`).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              codigo: no_encontrado
+              mensaje: Recurso no encontrado.
+              detalle: null
     ConsultaNoEncontrada:
       description: La consulta no existe o es de otro médico (`no_encontrado`).
       content:
@@ -153,7 +1159,7 @@ components:
               mensaje: Consulta no encontrada.
               detalle: null
     ConsultaNoActiva:
-      description: La consulta no está en curso ni en diálogo (`consulta_no_activa`).
+      description: La consulta no está en un estado editable/activo (`consulta_no_activa`).
       content:
         application/json:
           schema:
@@ -162,6 +1168,39 @@ components:
             error:
               codigo: consulta_no_activa
               mensaje: La consulta no está activa.
+              detalle: null
+    Conflicto:
+      description: Conflicto de unicidad o estado (`conflicto`).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              codigo: conflicto
+              mensaje: Ya existe un registro con esos datos.
+              detalle: null
+    ReglaNegocioInvalida:
+      description: Violación de regla de dominio o validación de entrada (`regla_negocio` / `validacion_invalida`).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              codigo: validacion_invalida
+              mensaje: Los datos enviados no cumplen las reglas de validación.
+              detalle: null
+    ServicioIANoDisponible:
+      description: El servicio interno `services/ai` no está disponible o agotó timeout (`ia_no_disponible` / `ia_timeout`).
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              codigo: ia_no_disponible
+              mensaje: No se pudo conectar con el servicio de IA.
               detalle: null
     LecturaInvalida:
       description: |
@@ -200,6 +1239,820 @@ components:
               description: Mensaje legible en español.
             detalle:
               description: Información adicional; puede ser `null`.
+
+    EstadoSalud:
+      type: object
+      required: [estado, servicio]
+      properties:
+        estado:
+          type: string
+          examples: [ok]
+        servicio:
+          type: string
+          examples: [core-api]
+
+    MedicoAutenticado:
+      type: object
+      required: [id, email]
+      properties:
+        id:
+          type: string
+          format: uuid
+        email:
+          type: [string, 'null']
+
+    CredencialesRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          examples: [maria.quishpe@vitalia.ec]
+        password:
+          type: string
+          minLength: 1
+
+    RecuperarContrasenaRequest:
+      type: object
+      required: [email]
+      properties:
+        email:
+          type: string
+          examples: [maria.quishpe@vitalia.ec]
+
+    SesionAuthResponse:
+      type: object
+      required: [medico_id, email]
+      properties:
+        medico_id:
+          type: string
+          format: uuid
+        email:
+          type: string
+        access_token:
+          type: [string, 'null']
+        refresh_token:
+          type: [string, 'null']
+        expires_in:
+          type: [integer, 'null']
+
+    MensajeResponse:
+      type: object
+      required: [mensaje]
+      properties:
+        mensaje:
+          type: string
+
+    ActualizarPerfilMedicoRequest:
+      type: object
+      required: [nombres, cedula, registro_msp, especialidad, centro_salud]
+      properties:
+        nombres:
+          type: string
+        cedula:
+          type: string
+        registro_msp:
+          type: string
+        especialidad:
+          type: string
+        centro_salud:
+          type: string
+        pausa_silencio_seg:
+          type: integer
+          enum: [2, 3, 5]
+          default: 3
+        onboarding_completo:
+          type: boolean
+          default: false
+
+    MedicoResponse:
+      type: object
+      required:
+        - id
+        - nombres
+        - cedula
+        - registro_msp
+        - especialidad
+        - centro_salud
+        - plan
+        - pausa_silencio_seg
+        - onboarding_completo
+      properties:
+        id:
+          type: string
+          format: uuid
+        nombres:
+          type: string
+        cedula:
+          type: string
+        registro_msp:
+          type: string
+        especialidad:
+          type: string
+        centro_salud:
+          type: string
+        plan:
+          type: string
+          enum: [esencial, ilimitado, pro]
+        plan_vence_en:
+          type: [string, 'null']
+          format: date-time
+        pausa_silencio_seg:
+          type: integer
+          enum: [2, 3, 5]
+        onboarding_completo:
+          type: boolean
+        creado_en:
+          type: [string, 'null']
+          format: date-time
+
+    CuotaDiariaResponse:
+      type: object
+      required:
+        - fecha
+        - plan
+        - consultas_completadas
+        - limite_diario
+        - consultas_restantes
+        - premio_otorgado
+        - bloqueada
+        - se_reinicia_en
+      properties:
+        fecha:
+          type: string
+          format: date
+        plan:
+          type: string
+          enum: [esencial, ilimitado, pro]
+        consultas_completadas:
+          type: integer
+          minimum: 0
+        limite_diario:
+          type: [integer, 'null']
+        consultas_restantes:
+          type: [integer, 'null']
+        premio_otorgado:
+          type: boolean
+        bloqueada:
+          type: boolean
+        se_reinicia_en:
+          type: string
+          format: date-time
+
+    SexoTipo:
+      type: string
+      enum: [femenino, masculino, otro]
+
+    IdiomaTipo:
+      type: string
+      enum: [espanol, kichwa, ingles]
+
+    TipoAntecedente:
+      type: string
+      enum: [alergia, enfermedad_cronica, medicacion_habitual, quirurgico, otro]
+
+    SeveridadAntecedente:
+      type: string
+      enum: [leve, moderada, grave]
+
+    CrearPacienteRequest:
+      type: object
+      required: [nombres, cedula, fecha_nacimiento, sexo, consentimiento_audio]
+      properties:
+        nombres:
+          type: string
+        cedula:
+          type: string
+        fecha_nacimiento:
+          type: string
+          format: date
+        sexo:
+          $ref: '#/components/schemas/SexoTipo'
+        idioma:
+          $ref: '#/components/schemas/IdiomaTipo'
+          default: espanol
+        telefono_emergencia:
+          type: [string, 'null']
+        grupo_sanguineo:
+          type: [string, 'null']
+        peso_kg:
+          type: [number, 'null']
+        talla_m:
+          type: [number, 'null']
+        consentimiento_audio:
+          type: boolean
+        consentimiento_audio_en:
+          type: [string, 'null']
+          format: date-time
+
+    ActualizarPacienteRequest:
+      type: object
+      required: [nombres, cedula, fecha_nacimiento, sexo]
+      properties:
+        nombres:
+          type: string
+        cedula:
+          type: string
+        fecha_nacimiento:
+          type: string
+          format: date
+        sexo:
+          $ref: '#/components/schemas/SexoTipo'
+        idioma:
+          $ref: '#/components/schemas/IdiomaTipo'
+          default: espanol
+        telefono_emergencia:
+          type: [string, 'null']
+        grupo_sanguineo:
+          type: [string, 'null']
+        peso_kg:
+          type: [number, 'null']
+        talla_m:
+          type: [number, 'null']
+
+    PacienteResponse:
+      type: object
+      required:
+        - id
+        - nombres
+        - cedula
+        - fecha_nacimiento
+        - edad_anios
+        - sexo
+        - idioma
+        - consentimiento_audio
+      properties:
+        id:
+          type: string
+          format: uuid
+        numero_hc:
+          type: [string, 'null']
+        nombres:
+          type: string
+        cedula:
+          type: string
+        fecha_nacimiento:
+          type: string
+          format: date
+        edad_anios:
+          type: integer
+        sexo:
+          $ref: '#/components/schemas/SexoTipo'
+        idioma:
+          $ref: '#/components/schemas/IdiomaTipo'
+        telefono_emergencia:
+          type: [string, 'null']
+        grupo_sanguineo:
+          type: [string, 'null']
+        peso_kg:
+          type: [number, 'null']
+        talla_m:
+          type: [number, 'null']
+        consentimiento_audio:
+          type: boolean
+        consentimiento_audio_en:
+          type: [string, 'null']
+          format: date-time
+        creado_en:
+          type: [string, 'null']
+          format: date-time
+
+    CrearAntecedenteRequest:
+      type: object
+      required: [tipo, descripcion]
+      properties:
+        tipo:
+          $ref: '#/components/schemas/TipoAntecedente'
+        descripcion:
+          type: string
+        severidad:
+          oneOf:
+            - $ref: '#/components/schemas/SeveridadAntecedente'
+            - type: 'null'
+
+    AntecedenteResponse:
+      type: object
+      required: [id, paciente_id, tipo, descripcion, activo]
+      properties:
+        id:
+          type: string
+          format: uuid
+        paciente_id:
+          type: string
+          format: uuid
+        tipo:
+          $ref: '#/components/schemas/TipoAntecedente'
+        descripcion:
+          type: string
+        severidad:
+          type: [string, 'null']
+        activo:
+          type: boolean
+        creado_en:
+          type: [string, 'null']
+          format: date-time
+
+    ConsultaExpedienteResponse:
+      type: object
+      required: [consulta_id, estado]
+      properties:
+        consulta_id:
+          type: string
+          format: uuid
+        estado:
+          $ref: '#/components/schemas/EstadoConsulta'
+        modo:
+          type: [string, 'null']
+        programada_para:
+          type: [string, 'null']
+          format: date-time
+        guardada_en:
+          type: [string, 'null']
+          format: date-time
+        motivo_sintomas:
+          type: [string, 'null']
+        diagnostico:
+          type: [string, 'null']
+        diagnostico_cie10:
+          type: [string, 'null']
+        indicaciones:
+          type: [string, 'null']
+
+    ExpedientePacienteResponse:
+      type: object
+      required: [paciente, antecedentes, consultas]
+      properties:
+        paciente:
+          $ref: '#/components/schemas/PacienteResponse'
+        antecedentes:
+          type: array
+          items:
+            $ref: '#/components/schemas/AntecedenteResponse'
+        consultas:
+          type: array
+          items:
+            $ref: '#/components/schemas/ConsultaExpedienteResponse'
+
+    EstadoConsulta:
+      type: string
+      enum: [programada, en_curso, en_dialogo, validada, guardada, cancelada]
+
+    ModoConsulta:
+      type: string
+      enum: [mismo_idioma, interprete]
+
+    ProgramarConsultaRequest:
+      type: object
+      required: [paciente_id, programada_para]
+      properties:
+        paciente_id:
+          type: string
+          format: uuid
+        programada_para:
+          type: string
+          format: date-time
+        modo:
+          oneOf:
+            - $ref: '#/components/schemas/ModoConsulta'
+            - type: 'null'
+        nota_clinica:
+          type: [string, 'null']
+
+    IniciarConsultaProgramadaRequest:
+      type: object
+      properties:
+        modo:
+          oneOf:
+            - $ref: '#/components/schemas/ModoConsulta'
+            - type: 'null'
+
+    IniciarConsultaDirectaRequest:
+      type: object
+      required: [paciente_id]
+      properties:
+        paciente_id:
+          type: string
+          format: uuid
+        modo:
+          oneOf:
+            - $ref: '#/components/schemas/ModoConsulta'
+            - type: 'null'
+
+    ConsultaResponse:
+      type: object
+      required: [id, medico_id, paciente_id, estado, modo]
+      properties:
+        id:
+          type: string
+          format: uuid
+        medico_id:
+          type: string
+          format: uuid
+        paciente_id:
+          type: string
+          format: uuid
+        estado:
+          $ref: '#/components/schemas/EstadoConsulta'
+        modo:
+          $ref: '#/components/schemas/ModoConsulta'
+        programada_para:
+          type: [string, 'null']
+          format: date-time
+        iniciada_en:
+          type: [string, 'null']
+          format: date-time
+        guardada_en:
+          type: [string, 'null']
+          format: date-time
+        nota_clinica:
+          type: [string, 'null']
+        creado_en:
+          type: [string, 'null']
+          format: date-time
+
+    ElementoAgendaResponse:
+      type: object
+      required:
+        - consulta_id
+        - paciente_id
+        - paciente_nombres
+        - paciente_numero_hc
+        - paciente_idioma
+        - estado
+        - modo
+        - programada_para
+      properties:
+        consulta_id:
+          type: string
+          format: uuid
+        paciente_id:
+          type: string
+          format: uuid
+        paciente_nombres:
+          type: string
+        paciente_numero_hc:
+          type: string
+        paciente_idioma:
+          $ref: '#/components/schemas/IdiomaTipo'
+        estado:
+          $ref: '#/components/schemas/EstadoConsulta'
+        modo:
+          $ref: '#/components/schemas/ModoConsulta'
+        programada_para:
+          type: string
+          format: date-time
+
+    OrigenDiagnostico:
+      type: string
+      enum: [voz, manual]
+
+    TurnoBorradorRequest:
+      type: object
+      required: [orden, hablante, idioma, texto]
+      properties:
+        orden:
+          type: integer
+          minimum: 1
+        hablante:
+          $ref: '#/components/schemas/HablanteTurno'
+        idioma:
+          $ref: '#/components/schemas/IdiomaTipo'
+        texto:
+          type: string
+          minLength: 1
+
+    GenerarBorradorRequest:
+      type: object
+      required: [turnos]
+      properties:
+        turnos:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/TurnoBorradorRequest'
+        idioma_entrega:
+          $ref: '#/components/schemas/IdiomaTipo'
+          default: espanol
+        signos_vitales:
+          type: [object, 'null']
+        identificadores_paciente:
+          type: [object, 'null']
+          properties:
+            nombres:
+              type: [string, 'null']
+            cedula:
+              type: [string, 'null']
+            telefono:
+              type: [string, 'null']
+
+    EditarResumenRequest:
+      type: object
+      properties:
+        motivo_sintomas:
+          type: [string, 'null']
+        diagnostico:
+          type: [string, 'null']
+        diagnostico_cie10:
+          type: [string, 'null']
+        diagnostico_origen:
+          oneOf:
+            - $ref: '#/components/schemas/OrigenDiagnostico'
+            - type: 'null'
+        indicaciones:
+          type: [string, 'null']
+        idioma_entrega:
+          oneOf:
+            - $ref: '#/components/schemas/IdiomaTipo'
+            - type: 'null'
+
+    ResumenClinicoResponse:
+      type: object
+      required: [consulta_id, idioma_entrega, validacion_medica_completa]
+      properties:
+        consulta_id:
+          type: string
+          format: uuid
+        borrador:
+          type: [object, 'null']
+        motivo_sintomas:
+          type: [string, 'null']
+        diagnostico:
+          type: [string, 'null']
+        diagnostico_cie10:
+          type: [string, 'null']
+        diagnostico_origen:
+          type: [string, 'null']
+        indicaciones:
+          type: [string, 'null']
+        idioma_entrega:
+          $ref: '#/components/schemas/IdiomaTipo'
+        entrega_texto:
+          type: [string, 'null']
+        resumen_confirmado_en:
+          type: [string, 'null']
+          format: date-time
+        alergias_confirmadas_en:
+          type: [string, 'null']
+          format: date-time
+        validacion_medica_completa:
+          type: boolean
+        creado_en:
+          type: [string, 'null']
+          format: date-time
+        actualizado_en:
+          type: [string, 'null']
+          format: date-time
+
+    CrearRecetaItemRequest:
+      type: object
+      required: [medicamento, frecuencia, duracion]
+      properties:
+        medicamento:
+          type: string
+          minLength: 1
+        concentracion:
+          type: [string, 'null']
+        via:
+          type: [string, 'null']
+        frecuencia:
+          type: string
+          minLength: 1
+        duracion:
+          type: string
+          minLength: 1
+        indicacion:
+          type: [string, 'null']
+
+    RecetaItemResponse:
+      type: object
+      required:
+        - id
+        - consulta_id
+        - medicamento
+        - frecuencia
+        - duracion
+        - alerta_alergia
+        - alerta_aceptada_por_medico
+      properties:
+        id:
+          type: string
+          format: uuid
+        consulta_id:
+          type: string
+          format: uuid
+        medicamento:
+          type: string
+        concentracion:
+          type: [string, 'null']
+        via:
+          type: [string, 'null']
+        frecuencia:
+          type: string
+        duracion:
+          type: string
+        indicacion:
+          type: [string, 'null']
+        alerta_alergia:
+          type: boolean
+        alerta_aceptada_por_medico:
+          type: boolean
+        creado_en:
+          type: [string, 'null']
+          format: date-time
+
+    PrepararEntregaRequest:
+      type: object
+      properties:
+        idioma_entrega:
+          $ref: '#/components/schemas/IdiomaTipo'
+          default: espanol
+
+    ResultadoGuardadoResponse:
+      type: object
+      required:
+        - consulta_id
+        - estado
+        - guardada_en
+        - signos_validados
+        - consultas_completadas_hoy
+        - premio_otorgado
+        - audio_purgado
+      properties:
+        consulta_id:
+          type: string
+          format: uuid
+        estado:
+          type: string
+          enum: [guardada]
+        guardada_en:
+          type: string
+          format: date-time
+        signos_validados:
+          type: integer
+          minimum: 0
+        consultas_completadas_hoy:
+          type: integer
+          minimum: 0
+        premio_otorgado:
+          type: boolean
+        audio_purgado:
+          type: integer
+          minimum: 0
+
+    FormatoAudio:
+      type: string
+      enum: [wav, m4a, webm]
+
+    TipoTurno:
+      type: string
+      enum: [transcripcion, dialogo]
+
+    HablanteTurno:
+      type: string
+      enum: [medico, paciente, kinti]
+
+    DictadoResponse:
+      type: object
+      required: [texto, idioma]
+      properties:
+        texto:
+          type: string
+        idioma:
+          type: string
+
+    CrearTurnoTextoRequest:
+      type: object
+      required: [hablante, texto_original]
+      properties:
+        hablante:
+          $ref: '#/components/schemas/HablanteTurno'
+        tipo:
+          $ref: '#/components/schemas/TipoTurno'
+          default: transcripcion
+        idioma:
+          $ref: '#/components/schemas/IdiomaTipo'
+          default: espanol
+        texto_original:
+          type: string
+          minLength: 1
+        texto_traducido:
+          type: [string, 'null']
+        traducir_a:
+          oneOf:
+            - $ref: '#/components/schemas/IdiomaTipo'
+            - type: 'null'
+        marca_sensor:
+          type: [string, 'null']
+
+    TurnoResponse:
+      type: object
+      required: [id, consulta_id, orden, tipo, hablante, idioma, texto_original]
+      properties:
+        id:
+          type: string
+          format: uuid
+        consulta_id:
+          type: string
+          format: uuid
+        orden:
+          type: integer
+          minimum: 1
+        tipo:
+          $ref: '#/components/schemas/TipoTurno'
+        hablante:
+          $ref: '#/components/schemas/HablanteTurno'
+        idioma:
+          $ref: '#/components/schemas/IdiomaTipo'
+        texto_original:
+          type: string
+        texto_traducido:
+          type: [string, 'null']
+        marca_sensor:
+          type: [string, 'null']
+        creado_en:
+          type: [string, 'null']
+          format: date-time
+
+    AudioDescartadoResponse:
+      type: object
+      required: [eliminados]
+      properties:
+        eliminados:
+          type: integer
+          minimum: 0
+
+    CategoriaFrase:
+      type: string
+      enum: [saludo, anamnesis, examen_fisico, indicaciones, entrega_hablada]
+
+    FraseClinicaResponse:
+      type: object
+      required: [id, categoria, texto_espanol, texto_kichwa]
+      properties:
+        id:
+          type: string
+        categoria:
+          $ref: '#/components/schemas/CategoriaFrase'
+        texto_espanol:
+          type: string
+        texto_kichwa:
+          type: string
+
+    CatalogoFrasesResponse:
+      type: object
+      required: [total, frases]
+      properties:
+        total:
+          type: integer
+          minimum: 0
+        frases:
+          type: array
+          items:
+            $ref: '#/components/schemas/FraseClinicaResponse'
+
+    SolicitudVozRequest:
+      type: object
+      additionalProperties: false
+      required: [texto]
+      properties:
+        texto:
+          type: string
+          minLength: 1
+          maxLength: 1000
+        idioma:
+          type: string
+          enum: [kichwa]
+          default: kichwa
+
+    RespuestaVozResponse:
+      type: object
+      required:
+        - audio_base64
+        - formato_audio
+        - frecuencia_hz
+        - duracion_ms
+        - idioma
+        - texto_normalizado
+        - modelo
+      properties:
+        audio_base64:
+          type: string
+        formato_audio:
+          type: string
+          enum: [wav]
+        frecuencia_hz:
+          type: integer
+          enum: [16000]
+        duracion_ms:
+          type: integer
+          minimum: 0
+        idioma:
+          type: string
+          enum: [kichwa]
+        texto_normalizado:
+          type: string
+        modelo:
+          type: string
 
     OrigenLectura:
       type: string
