@@ -71,6 +71,29 @@ class ErrorAlmacenAudioNoDisponible(ErrorServicioIA):
         )
 
 
+class ErrorAsrKichwaBloqueado(ErrorServicioIA):
+    def __init__(self) -> None:
+        super().__init__(
+            codigo="asr_kichwa_bloqueado_sprint1",
+            mensaje=(
+                "El reconocimiento de voz en Kichwa está bloqueado en Sprint 1 según ADR-0003."
+            ),
+            status_code=HTTPStatus.NOT_IMPLEMENTED,
+        )
+
+
+class ErrorModeloNoDisponible(ErrorServicioIA):
+    def __init__(
+        self,
+        mensaje: str = "El modelo local de transcripción no está disponible.",
+    ) -> None:
+        super().__init__(
+            codigo="modelo_no_disponible",
+            mensaje=mensaje,
+            status_code=HTTPStatus.SERVICE_UNAVAILABLE,
+        )
+
+
 def respuesta_json_error(error: RespuestaError, status_code: int) -> JSONResponse:
     return JSONResponse(status_code=status_code, content=error.model_dump())
 

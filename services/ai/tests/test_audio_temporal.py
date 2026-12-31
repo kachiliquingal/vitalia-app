@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from redis.exceptions import ConnectionError as ErrorConexionRedis
+from redis import exceptions as redis_exc
 
 from app.audio_temporal import (
     LectorAudioTemporalRedis,
@@ -31,18 +31,28 @@ WAV_SIMULADO = b"RIFF$\x00\x00\x00WAVEfmt \x10\x00\x00\x00voz_paciente_confidenc
 class RedisAudioSimulado:
     def __init__(self, *, caido: bool = False, detalle_fallo: str = "") -> None:
         self._almacen: dict[str, bytes] = {}
+        self._claves_tipo_invalido: set[str] = set()
         self._caido = caido
         self._detalle_fallo = detalle_fallo
 
     def guardar(self, clave: str, contenido: bytes) -> None:
+        self._claves_tipo_invalido.discard(clave)
         self._almacen[clave] = contenido
+
+    def guardar_tipo_invalido(self, clave: str) -> None:
+        self._almacen.pop(clave, None)
+        self._claves_tipo_invalido.add(clave)
 
     def expirar(self, clave: str) -> None:
         self._almacen.pop(clave, None)
+        self._claves_tipo_invalido.discard(clave)
 
     def get(self, name: str) -> bytes | None:
         if self._caido:
-            raise ErrorConexionRedis(self._detalle_fallo or "Redis no disponible")
+            raise redis_exc.ConnectionError(self._detalle_fallo or "Redis no disponible")
+        if name in self._claves_tipo_invalido:
+            msg = "WRONGTYPE Operation against a key holding the wrong kind of value"
+            raise redis_exc.ResponseError(msg)
         return self._almacen.get(name)
 
 
@@ -79,7 +89,7 @@ def test_lanza_404_cuando_clave_no_existe_o_expiro_ttl() -> None:
         lector.leer(REF_TURNO)
 
 
-def test_lanza_422_cuando_audio_temporal_esta_vacio() -> None:
+def test_lanza_422_cuando_audio_temporal_esta_vacio_o_tiene_tipo_invalido() -> None:
     redis_simulado = RedisAudioSimulado()
     redis_simulado.guardar(REF_TURNO, b"")
     lector = LectorAudioTemporalRedis(redis_simulado)
@@ -89,6 +99,13 @@ def test_lanza_422_cuando_audio_temporal_esta_vacio() -> None:
 
     assert exc.value.status_code == 422
     assert exc.value.codigo == "audio_temporal_invalido"
+
+    redis_simulado.guardar_tipo_invalido(REF_DICTADO)
+    with pytest.raises(ErrorAudioTemporalInvalido) as exc_tipo:
+        lector.leer(REF_DICTADO)
+
+    assert exc_tipo.value.status_code == 422
+    assert exc_tipo.value.codigo == "audio_temporal_invalido"
 
 
 def test_rechaza_referencias_mal_formadas() -> None:
