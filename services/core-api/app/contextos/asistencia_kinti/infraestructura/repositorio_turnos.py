@@ -4,7 +4,7 @@ from sqlalchemy import func, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.compartido.errores import ConflictoError, NoEncontradoError, ErrorAplicacion
+from app.compartido.errores import ConflictoError, ErrorAplicacion, NoEncontradoError
 from app.compartido.ids import ConsultaId, MedicoId
 from app.contextos.asistencia_kinti.dominio.turno import (
     HablanteTurno,
