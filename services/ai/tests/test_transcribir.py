@@ -5,8 +5,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+import av
 import pytest
 from fastapi.testclient import TestClient
+from faster_whisper.audio import decode_audio
 from redis import exceptions as redis_exc
 
 from app.audio_temporal import LectorAudioTemporalRedis
@@ -393,3 +395,46 @@ def test_resolver_nombre_modelo_whisper_normaliza_variantes() -> None:
     assert resolver_nombre_modelo_whisper("Systran/faster-whisper-small") == "faster-whisper-small"
     assert resolver_nombre_modelo_whisper("faster-whisper-base") == "faster-whisper-base"
     assert resolver_nombre_modelo_whisper("org/whisper-clinico") == "org/whisper-clinico"
+
+
+def test_decode_audio_real_procesa_wav_en_bytesio_y_rechaza_bytes_corruptos() -> None:
+    muestras = decode_audio(io.BytesIO(_generar_wav_memoria()))
+    assert muestras.ndim == 1
+    assert muestras.shape[0] == 1600
+    assert str(muestras.dtype) == "float32"
+
+    with pytest.raises((av.FFmpegError, ValueError, EOFError)):
+        decode_audio(io.BytesIO(b"CORRUPTO_NO_ES_AUDIO"))
+
+
+def test_transcribir_responde_503_ante_fallo_interno_inesperado_del_motor(tmp_path: Path) -> None:
+    config = _preparar_modelo_local(tmp_path)
+    redis_simulado = _RedisSimulado()
+    redis_simulado.guardar(REF_TURNO, _generar_wav_memoria())
+
+    class _MotorConFalloRuntime:
+        def transcribe(
+            self,
+            audio: io.BytesIO,
+            *,
+            language: str,
+            beam_size: int,
+            condition_on_previous_text: bool,
+        ) -> tuple[list[_SegmentoSimulado], _InfoTranscripcionSimulada]:
+            _ = (audio, language, beam_size, condition_on_previous_text)
+            msg = "Fallo interno inesperado de CTranslate2"
+            raise RuntimeError(msg)
+
+    lector = LectorAudioTemporalRedis(redis_simulado)
+    app.dependency_overrides[obtener_lector_audio] = lambda: lector
+    app.dependency_overrides[obtener_transcriptor] = lambda: TranscriptorFasterWhisper(
+        config=config,
+        fabrica_modelo=lambda _: _MotorConFalloRuntime(),
+    )
+
+    cliente = TestClient(app)
+    respuesta = cliente.post("/transcribir", json={"audio_ref": REF_TURNO})
+
+    assert respuesta.status_code == 503
+    error = RespuestaError.model_validate(respuesta.json())
+    assert error.error.codigo == "modelo_no_disponible"

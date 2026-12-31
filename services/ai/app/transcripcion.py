@@ -8,6 +8,8 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 from typing import Any, Protocol
 
+import av
+
 from app.config import ConfiguracionAI, obtener_configuracion
 from app.contratos import IdiomaKinti, RespuestaTranscribir
 from app.errores import (
@@ -134,10 +136,13 @@ class TranscriptorFasterWhisper:
             duracion_seg = float(getattr(info, "duration", 0.0) or 0.0)
         except ErrorServicioIA:
             raise
-        except Exception as exc:
+        except (av.FFmpegError, ValueError, EOFError) as exc:
             # Nunca se registran bytes de audio ni transcripciones en logs (LOPDP).
-            logger.warning("No se pudo decodificar o transcribir el Audio Temporal en memoria.")
+            logger.warning("No se pudo decodificar el Audio Temporal en memoria.")
             raise ErrorAudioTemporalInvalido() from exc
+        except Exception as exc:
+            logger.warning("Fallo inesperado del motor local Faster-Whisper.")
+            raise ErrorModeloNoDisponible() from exc
 
         duracion_ms = round(duracion_seg * 1000) if math.isfinite(duracion_seg) else 0
 

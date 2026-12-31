@@ -4,6 +4,7 @@ version = "0.1.0"
 description = "VITALIA+ · servicio de IA: voz a texto, traducción, resumen y voz"
 requires-python = ">=3.12"
 dependencies = [
+    "av>=11,<19",
     "fastapi>=0.115",
     "faster-whisper>=1.1",
     "google-genai>=1.0",
