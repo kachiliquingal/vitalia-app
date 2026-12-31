@@ -32,7 +32,7 @@ export function MainTabs() {
         component={AgendaDiaScreen}
         options={{
           title: 'Agenda',
-          headerTitle: 'VITALIA+ · Agenda',
+          headerShown: false,
           tabBarIcon: ({ color, size }) => <Calendar color={color} size={size} />,
         }}
       />
@@ -41,7 +41,7 @@ export function MainTabs() {
         component={KintiReposoScreen}
         options={{
           title: 'Kinti',
-          headerTitle: 'VITALIA+ · Kinti',
+          headerShown: false,
           tabBarIcon: ({ color, size }) => <Mic color={color} size={size} />,
         }}
       />

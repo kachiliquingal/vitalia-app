@@ -2,14 +2,26 @@ import { createContext, useCallback, useContext, useMemo, useState, type ReactNo
 
 import type { DatosRegistroMedicoFormulario } from '@contexts/cuenta-plan/application/validarCuentaMedico';
 import {
+  calcularEstadoCuota,
   PAUSA_SILENCIO_POR_DEFECTO,
+  type CuotaDiariaResponse,
   type Medico,
   type PausaSilencioSeg,
+  type PlanTipo,
 } from '@contexts/cuenta-plan/domain';
+
+export type EscenarioCuotaCuenta = 'normal' | 'conPremio' | 'bloqueada';
+
+export interface EscenariosCuotaIniciales {
+  readonly normal: CuotaDiariaResponse;
+  readonly conPremio: CuotaDiariaResponse;
+  readonly bloqueada: CuotaDiariaResponse;
+}
 
 export interface EstadoCuentaPlan {
   readonly medico: Medico;
   readonly email: string;
+  readonly cuota: CuotaDiariaResponse;
   readonly sesionActiva: boolean;
   readonly huellaVocalRegistrada: boolean;
   readonly frasesCompletadas: 0 | 1 | 2 | 3;
@@ -20,6 +32,8 @@ export interface EstadoCuentaPlan {
   readonly cambiarPausaSilencio: (segundos: PausaSilencioSeg) => void;
   readonly completarOnboarding: () => void;
   readonly cerrarSesion: () => void;
+  readonly aplicarEscenarioCuota: (escenario: EscenarioCuotaCuenta) => void;
+  readonly cambiarPlanSimulado: (plan: PlanTipo) => void;
 }
 
 const CuentaPlanContext = createContext<EstadoCuentaPlan | null>(null);
@@ -27,16 +41,20 @@ const CuentaPlanContext = createContext<EstadoCuentaPlan | null>(null);
 export interface CuentaPlanProviderProps {
   readonly medicoInicial: Medico;
   readonly emailInicial: string;
+  readonly cuotaInicial: CuotaDiariaResponse;
+  readonly escenariosCuota: EscenariosCuotaIniciales;
   readonly children: ReactNode;
 }
 
 /**
  * Proveedor de estado local de Cuenta y Plan (Sprint 1 sin backend).
- * Recibe los datos iniciales por inyección desde `App.tsx` respetando `eslint-plugin-boundaries`.
+ * Recibe los mocks iniciales por inyección desde `App.tsx` respetando `eslint-plugin-boundaries`.
  */
 export function CuentaPlanProvider({
   medicoInicial,
   emailInicial,
+  cuotaInicial,
+  escenariosCuota,
   children,
 }: CuentaPlanProviderProps) {
   const [medico, setMedico] = useState<Medico>(() => ({
@@ -44,6 +62,7 @@ export function CuentaPlanProvider({
     pausa_silencio_seg: medicoInicial.pausa_silencio_seg ?? PAUSA_SILENCIO_POR_DEFECTO,
   }));
   const [email, setEmail] = useState(emailInicial);
+  const [cuota, setCuota] = useState<CuotaDiariaResponse>(cuotaInicial);
   const [sesionActiva, setSesionActiva] = useState(false);
   const [huellaVocalRegistrada, setHuellaVocalRegistrada] = useState(false);
   const [frasesCompletadas, setFrasesCompletadas] = useState<0 | 1 | 2 | 3>(0);
@@ -94,10 +113,39 @@ export function CuentaPlanProvider({
     setSesionActiva(false);
   }, []);
 
+  const aplicarEscenarioCuota = useCallback(
+    (escenario: EscenarioCuotaCuenta) => {
+      const siguiente = escenariosCuota[escenario];
+      setMedico((prev) => ({ ...prev, plan: siguiente.plan }));
+      setCuota(siguiente);
+    },
+    [escenariosCuota],
+  );
+
+  const cambiarPlanSimulado = useCallback(
+    (plan: PlanTipo) => {
+      setMedico((prev) => ({ ...prev, plan }));
+      setCuota((prev) =>
+        calcularEstadoCuota(
+          {
+            medico_id: medico.id,
+            fecha: prev.fecha,
+            consultas_completadas: prev.consultas_completadas,
+            premio_otorgado: prev.premio_otorgado,
+          },
+          plan,
+          prev.se_reinicia_en,
+        ),
+      );
+    },
+    [medico.id],
+  );
+
   const value = useMemo<EstadoCuentaPlan>(
     () => ({
       medico,
       email,
+      cuota,
       sesionActiva,
       huellaVocalRegistrada,
       frasesCompletadas,
@@ -108,11 +156,16 @@ export function CuentaPlanProvider({
       cambiarPausaSilencio,
       completarOnboarding,
       cerrarSesion,
+      aplicarEscenarioCuota,
+      cambiarPlanSimulado,
     }),
     [
+      aplicarEscenarioCuota,
       cambiarPausaSilencio,
+      cambiarPlanSimulado,
       cerrarSesion,
       completarOnboarding,
+      cuota,
       email,
       frasesCompletadas,
       guardarPerfilProfesional,
