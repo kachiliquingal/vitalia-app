@@ -36,6 +36,15 @@ SQL_ALERGIAS_ACTIVAS = text(
     """
 )
 
+SQL_IDENTIFICADORES_PACIENTE = text(
+    """
+    SELECT nombres, cedula, telefono_emergencia AS telefono
+    FROM public.pacientes
+    WHERE id = :paciente_id
+      AND medico_id = :medico_id
+    """
+)
+
 SQL_CONSULTA_PARA_CIERRE = text(
     """
     SELECT id, paciente_id, estado::text AS estado
@@ -279,6 +288,34 @@ class LectorAlergiasPacienteSQLAlchemy:
             {"medico_id": medico_id, "paciente_id": paciente_id},
         ).scalars()
         return [str(desc) for desc in filas if desc]
+
+
+class LectorIdentificadoresPacienteSQLAlchemy:
+    """Lee en solo lectura los identificadores del paciente para anonimización LOPDP."""
+
+    def __init__(self, sesion: Session) -> None:
+        self._sesion = sesion
+
+    def obtener_identificadores(
+        self,
+        medico_id: MedicoId,
+        paciente_id: PacienteId,
+    ) -> dict[str, str | None] | None:
+        fila = (
+            self._sesion.execute(
+                SQL_IDENTIFICADORES_PACIENTE,
+                {"paciente_id": paciente_id, "medico_id": medico_id},
+            )
+            .mappings()
+            .first()
+        )
+        if fila is None:
+            return None
+        return {
+            "nombres": fila["nombres"],
+            "cedula": fila["cedula"],
+            "telefono": fila["telefono"],
+        }
 
 
 class UnidadGuardadoConsultaSQLAlchemy:

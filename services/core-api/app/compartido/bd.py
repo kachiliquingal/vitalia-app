@@ -12,8 +12,18 @@ class BaseORM(DeclarativeBase):
     """Base declarativa para los modelos ORM en las capas de infraestructura."""
 
 
+def normalizar_database_url(url: str) -> str:
+    """Asegura el dialecto postgresql+psycopg:// (psycopg v3) sin requerir psycopg2."""
+    limpia = url.strip()
+    if limpia.startswith("postgres://"):
+        return "postgresql+psycopg://" + limpia.removeprefix("postgres://")
+    if limpia.startswith("postgresql://"):
+        return "postgresql+psycopg://" + limpia.removeprefix("postgresql://")
+    return limpia
+
+
 _config = obtener_configuracion()
-engine = create_engine(_config.database_url, pool_pre_ping=True)
+engine = create_engine(normalizar_database_url(_config.database_url), pool_pre_ping=True)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False, expire_on_commit=False)
 
 

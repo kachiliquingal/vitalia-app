@@ -28,6 +28,7 @@ from app.contextos.asistencia_kinti.infraestructura.almacen_redis import (
 )
 from app.contextos.asistencia_kinti.infraestructura.cliente_ia_http import ClienteIAHTTP
 from app.contextos.asistencia_kinti.infraestructura.repositorio_turnos import (
+    LectorIdentificadoresKintiSQLAlchemy,
     RepositorioTurnosSQLAlchemy,
     ValidadorConsultaActivaSQLAlchemy,
 )
@@ -48,6 +49,7 @@ def obtener_servicio_kinti(
         traductor=cliente_ia,
         repo_turnos=RepositorioTurnosSQLAlchemy(sesion),
         validador_consulta=ValidadorConsultaActivaSQLAlchemy(sesion),
+        lector_identificadores=LectorIdentificadoresKintiSQLAlchemy(sesion),
     )
 
 

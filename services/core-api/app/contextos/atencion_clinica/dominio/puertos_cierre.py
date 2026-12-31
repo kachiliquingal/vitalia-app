@@ -84,6 +84,18 @@ class LectorAlergiasPacientePort(Protocol):
         ...
 
 
+class LectorIdentificadoresPacientePort(Protocol):
+    """Lee nombres, cédula y teléfono del paciente para anonimización LOPDP (AJ-04)."""
+
+    def obtener_identificadores(
+        self,
+        medico_id: MedicoId,
+        paciente_id: PacienteId,
+    ) -> dict[str, str | None] | None:
+        """Devuelve {nombres, cedula, telefono} o None si no existe."""
+        ...
+
+
 class ClienteIACierrePort(Protocol):
     """Puerto hacia services/ai para generar borrador clínico y traducir entrega hablada."""
 
@@ -97,6 +109,7 @@ class ClienteIACierrePort(Protocol):
         texto: str,
         idioma_origen: str,
         idioma_destino: str,
+        identificadores_paciente: dict[str, str | None] | None = None,
     ) -> str:
         """Invoca POST /traducir para generar entrega_texto en el idioma del paciente."""
         ...

@@ -92,16 +92,17 @@ class ClienteIACierreHTTP:
         texto: str,
         idioma_origen: str,
         idioma_destino: str,
+        identificadores_paciente: dict[str, str | None] | None = None,
     ) -> str:
-        datos = self._post(
-            "/traducir",
-            {
-                "texto": texto,
-                "idioma_origen": idioma_origen,
-                "idioma_destino": idioma_destino,
-                "solo_catalogo": False,
-            },
-        )
+        payload: dict[str, Any] = {
+            "texto": texto,
+            "idioma_origen": idioma_origen,
+            "idioma_destino": idioma_destino,
+            "solo_catalogo": False,
+        }
+        if identificadores_paciente is not None:
+            payload["identificadores_paciente"] = identificadores_paciente
+        datos = self._post("/traducir", payload)
         traducido = datos.get("texto_traducido")
         if not isinstance(traducido, str) or not traducido.strip():
             raise ErrorAplicacion(

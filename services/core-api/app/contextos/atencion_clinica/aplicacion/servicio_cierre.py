@@ -13,6 +13,7 @@ from app.contextos.atencion_clinica.dominio.puertos import RepositorioConsultas
 from app.contextos.atencion_clinica.dominio.puertos_cierre import (
     ClienteIACierrePort,
     LectorAlergiasPacientePort,
+    LectorIdentificadoresPacientePort,
     PurgadorAudioConsultaPort,
     RepositorioReceta,
     RepositorioResumenes,
@@ -72,6 +73,7 @@ class ServicioCierreClinico:
         purgador_audio: PurgadorAudioConsultaPort,
         unidad_guardado: UnidadGuardadoConsultaPort,
         bus_eventos: BusEventos | None = None,
+        lector_identificadores: LectorIdentificadoresPacientePort | None = None,
     ) -> None:
         self._consultas = repo_consultas
         self._resumenes = repo_resumenes
@@ -81,8 +83,9 @@ class ServicioCierreClinico:
         self._purgador = purgador_audio
         self._guardado = unidad_guardado
         self._bus = bus_eventos or BusEventos()
+        self._lector_identificadores = lector_identificadores
 
-    def _exigir_consulta(self, medico_id: MedicoId, consulta_id: ConsultaId):
+    def _exigir_consulta(self, medico_id: MedicoId, consulta_id: ConsultaId) -> Consulta:
         consulta = self._consultas.obtener_por_id(medico_id, consulta_id)
         if consulta is None:
             raise NoEncontradoError("Consulta no encontrada.")
@@ -134,8 +137,20 @@ class ServicioCierreClinico:
         payload_ia: dict[str, Any],
     ) -> ResumenClinico:
         """Invoca services/ai (/resumen), guarda borrador solo lectura y purga audio en Redis."""
-        self._exigir_consulta_editable(medico_id, consulta_id)
-        borrador = self._ia.generar_borrador(payload_ia)
+        consulta = self._exigir_consulta_editable(medico_id, consulta_id)
+        payload = dict(payload_ia)
+        if (
+            payload.get("identificadores_paciente") is None
+            and self._lector_identificadores is not None
+        ):
+            identificadores = self._lector_identificadores.obtener_identificadores(
+                medico_id,
+                consulta.paciente_id,
+            )
+            if identificadores is not None:
+                payload["identificadores_paciente"] = identificadores
+
+        borrador = self._ia.generar_borrador(payload)
         self._purgador.purgar_audio_consulta(consulta_id)
 
         idioma_raw = str(borrador.get("idioma_entrega") or IdiomaEntrega.ESPANOL.value)
@@ -301,11 +316,28 @@ class ServicioCierreClinico:
         if idioma_entrega == IdiomaEntrega.ESPANOL:
             texto_final = texto_base
         else:
-            texto_final = self._ia.traducir_entrega(
-                texto=texto_base,
-                idioma_origen=IdiomaEntrega.ESPANOL.value,
-                idioma_destino=idioma_entrega.value,
+            consulta = self._exigir_consulta(medico_id, consulta_id)
+            identificadores = (
+                self._lector_identificadores.obtener_identificadores(
+                    medico_id,
+                    consulta.paciente_id,
+                )
+                if self._lector_identificadores is not None
+                else None
             )
+            if identificadores is not None:
+                texto_final = self._ia.traducir_entrega(
+                    texto=texto_base,
+                    idioma_origen=IdiomaEntrega.ESPANOL.value,
+                    idioma_destino=idioma_entrega.value,
+                    identificadores_paciente=identificadores,
+                )
+            else:
+                texto_final = self._ia.traducir_entrega(
+                    texto=texto_base,
+                    idioma_origen=IdiomaEntrega.ESPANOL.value,
+                    idioma_destino=idioma_entrega.value,
+                )
 
         resumen.registrar_entrega_hablada(
             medico_id=medico_id,
