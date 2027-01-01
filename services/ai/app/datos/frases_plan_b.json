@@ -34,10 +34,7 @@
       "categoria": "saludo",
       "texto_espanol": "¿Cómo se encuentra el día de hoy?",
       "texto_kichwa": "Kunan punllaka allillachu kanki",
-      "variantes_espanol": [
-        "como esta hoy",
-        "como se siente el dia de hoy"
-      ]
+      "variantes_espanol": ["como esta hoy", "como se siente el dia de hoy"]
     },
     {
       "id": "saludo_presentacion_medico_04",
@@ -74,10 +71,7 @@
       "categoria": "saludo",
       "texto_espanol": "Por favor, dígame su nombre completo.",
       "texto_kichwa": "Kanpa shutita willapay",
-      "variantes_espanol": [
-        "cual es su nombre completo",
-        "digame como se llama por favor"
-      ]
+      "variantes_espanol": ["cual es su nombre completo", "digame como se llama por favor"]
     },
     {
       "id": "saludo_tranquilidad_08",
@@ -94,10 +88,7 @@
       "categoria": "saludo",
       "texto_espanol": "¿Vino acompañado de algún familiar hoy?",
       "texto_kichwa": "Kunan punllaka aylluwanchu shamurkanki",
-      "variantes_espanol": [
-        "vino con algun familiar",
-        "alguien de su familia le acompana hoy"
-      ]
+      "variantes_espanol": ["vino con algun familiar", "alguien de su familia le acompana hoy"]
     },
     {
       "id": "saludo_despedida_10",
@@ -135,30 +126,21 @@
       "categoria": "anamnesis",
       "texto_espanol": "¿En qué parte del cuerpo siente el dolor?",
       "texto_kichwa": "Aychapa maykan kuskallapitak nanayta charinki",
-      "variantes_espanol": [
-        "donde le duele exactamente",
-        "en que parte siente el dolor"
-      ]
+      "variantes_espanol": ["donde le duele exactamente", "en que parte siente el dolor"]
     },
     {
       "id": "anamnesis_intensidad_dolor_04",
       "categoria": "anamnesis",
       "texto_espanol": "¿El dolor es suave o muy fuerte?",
       "texto_kichwa": "Chay nanayka ashallachu kashpaka sinchichu kan",
-      "variantes_espanol": [
-        "le duele poco o bastante",
-        "el dolor es leve o muy fuerte"
-      ]
+      "variantes_espanol": ["le duele poco o bastante", "el dolor es leve o muy fuerte"]
     },
     {
       "id": "anamnesis_tos_respiracion_05",
       "categoria": "anamnesis",
       "texto_espanol": "¿Tiene tos o dificultad para respirar?",
       "texto_kichwa": "Uhutapash samay harkaytapash charinkichu",
-      "variantes_espanol": [
-        "esta con tos o le falta el aire",
-        "tiene tos o le cuesta respirar"
-      ]
+      "variantes_espanol": ["esta con tos o le falta el aire", "tiene tos o le cuesta respirar"]
     },
     {
       "id": "anamnesis_estomago_diarrea_06",
@@ -175,30 +157,21 @@
       "categoria": "anamnesis",
       "texto_espanol": "¿Siente dolor de cabeza o mareo al levantarse?",
       "texto_kichwa": "Hatarishpaka uma nanayta uma muyuytapash charinkichu",
-      "variantes_espanol": [
-        "le duele la cabeza o se marea",
-        "tiene mareos o dolor de cabeza"
-      ]
+      "variantes_espanol": ["le duele la cabeza o se marea", "tiene mareos o dolor de cabeza"]
     },
     {
       "id": "anamnesis_alergia_medicamentos_08",
       "categoria": "anamnesis",
       "texto_espanol": "¿Algún medicamento le ha causado alergia o picazón antes?",
       "texto_kichwa": "Maykan hanpipash shikshiyta mana alli tukuyta kushkachu",
-      "variantes_espanol": [
-        "es alergico a algun medicamento",
-        "tiene alergia a alguna medicina"
-      ]
+      "variantes_espanol": ["es alergico a algun medicamento", "tiene alergia a alguna medicina"]
     },
     {
       "id": "anamnesis_medicamentos_actuales_09",
       "categoria": "anamnesis",
       "texto_espanol": "¿Está tomando algún medicamento o remedio en casa?",
       "texto_kichwa": "Wasipika shuk hanpita upiyakunkichu",
-      "variantes_espanol": [
-        "toma alguna medicina actualmente",
-        "que remedio ha tomado en casa"
-      ]
+      "variantes_espanol": ["toma alguna medicina actualmente", "que remedio ha tomado en casa"]
     },
     {
       "id": "anamnesis_embarazo_lactancia_10",
@@ -255,10 +228,7 @@
       "categoria": "examen_fisico",
       "texto_espanol": "Respire profundo por la boca y suelte el aire despacio.",
       "texto_kichwa": "Shimimanta sinchita samayta hapishpa allimanta kacharipay",
-      "variantes_espanol": [
-        "tome aire profundo y bote despacio",
-        "respire hondo por favor"
-      ]
+      "variantes_espanol": ["tome aire profundo y bote despacio", "respire hondo por favor"]
     },
     {
       "id": "examen_fisico_escuchar_pecho_06",
@@ -275,10 +245,7 @@
       "categoria": "examen_fisico",
       "texto_espanol": "Abra la boca grande para revisar su garganta.",
       "texto_kichwa": "Kunkata rikunkapak shimita hatunta paskapay",
-      "variantes_espanol": [
-        "abra la boca por favor para ver la garganta",
-        "abra bien la boca"
-      ]
+      "variantes_espanol": ["abra la boca por favor para ver la garganta", "abra bien la boca"]
     },
     {
       "id": "examen_fisico_recostar_camilla_08",
@@ -315,10 +282,7 @@
       "categoria": "indicaciones",
       "texto_espanol": "Debe guardar reposo en casa y evitar esfuerzos pesados.",
       "texto_kichwa": "Wasipi samapay, llashak ruraykunata ama rurapaychu",
-      "variantes_espanol": [
-        "descanse en casa y no cargue peso",
-        "guarde reposo y no haga fuerza"
-      ]
+      "variantes_espanol": ["descanse en casa y no cargue peso", "guarde reposo y no haga fuerza"]
     },
     {
       "id": "indicaciones_hidratacion_agua_02",
