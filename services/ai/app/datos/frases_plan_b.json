@@ -1,0 +1,514 @@
+{
+  "version": "1.0.0",
+  "idioma_origen": "espanol",
+  "idioma_destino": "kichwa",
+  "variante_kichwa": "Kichwa ecuatoriano unificado (ALKI/DINEIB)",
+  "validacion": {
+    "estado": "validado_equipo_con_limitaciones_documentadas",
+    "referencia_adr": "ADR-0003",
+    "limitaciones_dialectales": "El catálogo emplea Kichwa ecuatoriano unificado (sistema trivocálico a/i/u y grafías k, w, sh, ll, ts). Pueden existir variaciones léxicas y fonéticas entre comunidades de Sierra Norte, Sierra Centro y Amazonía. Para la síntesis de voz con Meta MMS-TTS (PF-59, facebook/mms-tts-quw) se aplica en tiempo de ejecución la normalización ortográfica w -> hu."
+  },
+  "frases": [
+    {
+      "id": "saludo_buenos_dias_01",
+      "categoria": "saludo",
+      "texto_espanol": "Buenos días, pase y tome asiento por favor.",
+      "texto_kichwa": "Alli punlla, yaykupay, tiyarikupay",
+      "variantes_espanol": [
+        "buenos dias pase y sientese por favor",
+        "buen dia adelante tome asiento"
+      ]
+    },
+    {
+      "id": "saludo_buenas_tardes_02",
+      "categoria": "saludo",
+      "texto_espanol": "Buenas tardes, bienvenido al consultorio.",
+      "texto_kichwa": "Alli chishi, hanpina wasiman shamupay",
+      "variantes_espanol": [
+        "buenas tardes bienvenida al consultorio",
+        "buenas tardes pase al consultorio"
+      ]
+    },
+    {
+      "id": "saludo_como_esta_03",
+      "categoria": "saludo",
+      "texto_espanol": "¿Cómo se encuentra el día de hoy?",
+      "texto_kichwa": "Kunan punllaka allillachu kanki",
+      "variantes_espanol": [
+        "como esta hoy",
+        "como se siente el dia de hoy"
+      ]
+    },
+    {
+      "id": "saludo_presentacion_medico_04",
+      "categoria": "saludo",
+      "texto_espanol": "Soy el médico y hoy voy a atenderle.",
+      "texto_kichwa": "Ñukaka hanpikmi kani, kunanka ñukami rikusha",
+      "variantes_espanol": [
+        "soy la medica y hoy voy a atenderle",
+        "yo soy el medico que le va a atender hoy"
+      ]
+    },
+    {
+      "id": "saludo_presentacion_kinti_05",
+      "categoria": "saludo",
+      "texto_espanol": "El asistente Kinti nos ayudará a traducir en Kichwa.",
+      "texto_kichwa": "Kinti yanapakmi kichwa shimipi rimankapak yanapanka",
+      "variantes_espanol": [
+        "kinti nos va a ayudar a traducir en kichwa",
+        "el asistente de voz traducira al kichwa"
+      ]
+    },
+    {
+      "id": "saludo_consentimiento_audio_06",
+      "categoria": "saludo",
+      "texto_espanol": "¿Autoriza el Consentimiento de Audio para traducir la consulta sin guardar su voz?",
+      "texto_kichwa": "Kanpa shimita mana wakaychishpa uyankapak arininkichu",
+      "variantes_espanol": [
+        "me da su consentimiento de audio para escuchar la consulta",
+        "autoriza que el asistente escuche la consulta sin grabar su voz"
+      ]
+    },
+    {
+      "id": "saludo_confirmar_nombre_07",
+      "categoria": "saludo",
+      "texto_espanol": "Por favor, dígame su nombre completo.",
+      "texto_kichwa": "Kanpa shutita willapay",
+      "variantes_espanol": [
+        "cual es su nombre completo",
+        "digame como se llama por favor"
+      ]
+    },
+    {
+      "id": "saludo_tranquilidad_08",
+      "categoria": "saludo",
+      "texto_espanol": "Hable con tranquilidad, le estamos escuchando.",
+      "texto_kichwa": "Ama manchashpa rimapay, uyakunchikmi",
+      "variantes_espanol": [
+        "cuenteme con calma le escucho",
+        "hable tranquilo le estamos escuchando"
+      ]
+    },
+    {
+      "id": "saludo_acompanante_09",
+      "categoria": "saludo",
+      "texto_espanol": "¿Vino acompañado de algún familiar hoy?",
+      "texto_kichwa": "Kunan punllaka aylluwanchu shamurkanki",
+      "variantes_espanol": [
+        "vino con algun familiar",
+        "alguien de su familia le acompana hoy"
+      ]
+    },
+    {
+      "id": "saludo_despedida_10",
+      "categoria": "saludo",
+      "texto_espanol": "Muchas gracias, que se mejore pronto.",
+      "texto_kichwa": "Yupaychani, utka alliyapay",
+      "variantes_espanol": [
+        "gracias que se recupere pronto",
+        "muchas gracias hasta pronto que mejore"
+      ]
+    },
+    {
+      "id": "anamnesis_dolor_fiebre_01",
+      "categoria": "anamnesis",
+      "texto_espanol": "¿Desde cuándo tiene dolor y fiebre?",
+      "texto_kichwa": "Haykapmantatak nanaytapash rupaytapash charinki",
+      "variantes_espanol": [
+        "desde cuando le duele y tiene fiebre",
+        "hace cuanto tiene dolor y calentura"
+      ]
+    },
+    {
+      "id": "anamnesis_motivo_consulta_02",
+      "categoria": "anamnesis",
+      "texto_espanol": "¿Qué molestia o dolor le trae hoy a la consulta?",
+      "texto_kichwa": "Ima nanaymantatak kunan punlla shamunki",
+      "variantes_espanol": [
+        "cual es el motivo de su consulta",
+        "que molestia tiene hoy",
+        "por que dolor viene hoy"
+      ]
+    },
+    {
+      "id": "anamnesis_ubicacion_dolor_03",
+      "categoria": "anamnesis",
+      "texto_espanol": "¿En qué parte del cuerpo siente el dolor?",
+      "texto_kichwa": "Aychapa maykan kuskallapitak nanayta charinki",
+      "variantes_espanol": [
+        "donde le duele exactamente",
+        "en que parte siente el dolor"
+      ]
+    },
+    {
+      "id": "anamnesis_intensidad_dolor_04",
+      "categoria": "anamnesis",
+      "texto_espanol": "¿El dolor es suave o muy fuerte?",
+      "texto_kichwa": "Chay nanayka ashallachu kashpaka sinchichu kan",
+      "variantes_espanol": [
+        "le duele poco o bastante",
+        "el dolor es leve o muy fuerte"
+      ]
+    },
+    {
+      "id": "anamnesis_tos_respiracion_05",
+      "categoria": "anamnesis",
+      "texto_espanol": "¿Tiene tos o dificultad para respirar?",
+      "texto_kichwa": "Uhutapash samay harkaytapash charinkichu",
+      "variantes_espanol": [
+        "esta con tos o le falta el aire",
+        "tiene tos o le cuesta respirar"
+      ]
+    },
+    {
+      "id": "anamnesis_estomago_diarrea_06",
+      "categoria": "anamnesis",
+      "texto_espanol": "¿Ha tenido dolor de estómago, náuseas o diarrea?",
+      "texto_kichwa": "Wiksa nanayta, wiksa tikrayta, kichatapash charishkankichu",
+      "variantes_espanol": [
+        "tiene dolor de barriga vomito o diarrea",
+        "ha presentado diarrea o dolor abdominal"
+      ]
+    },
+    {
+      "id": "anamnesis_mareo_cabeza_07",
+      "categoria": "anamnesis",
+      "texto_espanol": "¿Siente dolor de cabeza o mareo al levantarse?",
+      "texto_kichwa": "Hatarishpaka uma nanayta uma muyuytapash charinkichu",
+      "variantes_espanol": [
+        "le duele la cabeza o se marea",
+        "tiene mareos o dolor de cabeza"
+      ]
+    },
+    {
+      "id": "anamnesis_alergia_medicamentos_08",
+      "categoria": "anamnesis",
+      "texto_espanol": "¿Algún medicamento le ha causado alergia o picazón antes?",
+      "texto_kichwa": "Maykan hanpipash shikshiyta mana alli tukuyta kushkachu",
+      "variantes_espanol": [
+        "es alergico a algun medicamento",
+        "tiene alergia a alguna medicina"
+      ]
+    },
+    {
+      "id": "anamnesis_medicamentos_actuales_09",
+      "categoria": "anamnesis",
+      "texto_espanol": "¿Está tomando algún medicamento o remedio en casa?",
+      "texto_kichwa": "Wasipika shuk hanpita upiyakunkichu",
+      "variantes_espanol": [
+        "toma alguna medicina actualmente",
+        "que remedio ha tomado en casa"
+      ]
+    },
+    {
+      "id": "anamnesis_embarazo_lactancia_10",
+      "categoria": "anamnesis",
+      "texto_espanol": "¿Está embarazada o dando de lactar en este momento?",
+      "texto_kichwa": "Kunanka chichushkachu kanki, wawaman ñuñukukchu kanki",
+      "variantes_espanol": [
+        "esta embarazada o dando de mamar",
+        "se encuentra gestando o en lactancia"
+      ]
+    },
+    {
+      "id": "examen_fisico_signos_vitales_01",
+      "categoria": "examen_fisico",
+      "texto_espanol": "Voy a revisar sus signos vitales ahora.",
+      "texto_kichwa": "Kunanka kanpa kawsay unanchakunata rikusha",
+      "variantes_espanol": [
+        "vamos a tomarle los signos vitales",
+        "le voy a controlar los signos vitales"
+      ]
+    },
+    {
+      "id": "examen_fisico_presion_brazo_02",
+      "categoria": "examen_fisico",
+      "texto_espanol": "Extienda su brazo y relájelo para medir la presión.",
+      "texto_kichwa": "Yawar kallpata tupunkapak rikrata chutachishpa samachipay",
+      "variantes_espanol": [
+        "estire el brazo para tomarle la presion arterial",
+        "relaje el brazo para medir la presion"
+      ]
+    },
+    {
+      "id": "examen_fisico_sensor_dedo_03",
+      "categoria": "examen_fisico",
+      "texto_espanol": "Coloque su dedo tranquilo en el sensor, no duele.",
+      "texto_kichwa": "Kanpa rukata tupukpi churapay, manatak nananchu",
+      "variantes_espanol": [
+        "ponga su dedo en el oximetro sin moverlo",
+        "coloque el dedo en el sensor por favor"
+      ]
+    },
+    {
+      "id": "examen_fisico_temperatura_04",
+      "categoria": "examen_fisico",
+      "texto_espanol": "Vamos a medir su temperatura corporal.",
+      "texto_kichwa": "Kunanka aycha rupayta tupushun",
+      "variantes_espanol": [
+        "le voy a tomar la temperatura",
+        "vamos a ver si tiene fiebre con el termometro"
+      ]
+    },
+    {
+      "id": "examen_fisico_respirar_profundo_05",
+      "categoria": "examen_fisico",
+      "texto_espanol": "Respire profundo por la boca y suelte el aire despacio.",
+      "texto_kichwa": "Shimimanta sinchita samayta hapishpa allimanta kacharipay",
+      "variantes_espanol": [
+        "tome aire profundo y bote despacio",
+        "respire hondo por favor"
+      ]
+    },
+    {
+      "id": "examen_fisico_escuchar_pecho_06",
+      "categoria": "examen_fisico",
+      "texto_espanol": "Voy a escuchar su corazón y sus pulmones en la espalda.",
+      "texto_kichwa": "Kanpa shunkuta washamantapash samayta uyasha",
+      "variantes_espanol": [
+        "le voy a escuchar el pecho y la espalda",
+        "voy a auscultar sus pulmones y corazon"
+      ]
+    },
+    {
+      "id": "examen_fisico_abrir_boca_07",
+      "categoria": "examen_fisico",
+      "texto_espanol": "Abra la boca grande para revisar su garganta.",
+      "texto_kichwa": "Kunkata rikunkapak shimita hatunta paskapay",
+      "variantes_espanol": [
+        "abra la boca por favor para ver la garganta",
+        "abra bien la boca"
+      ]
+    },
+    {
+      "id": "examen_fisico_recostar_camilla_08",
+      "categoria": "examen_fisico",
+      "texto_espanol": "Recuéstese boca arriba en la camilla por favor.",
+      "texto_kichwa": "Kawitupi hanakman rikushpa siririkupay",
+      "variantes_espanol": [
+        "acuestese en la camilla boca arriba",
+        "subase a la camilla y recuestese por favor"
+      ]
+    },
+    {
+      "id": "examen_fisico_senalar_dolor_09",
+      "categoria": "examen_fisico",
+      "texto_espanol": "Señale con un dedo el lugar exacto donde más le duele.",
+      "texto_kichwa": "Maypitak ashtawan nanan, shuk rukawan rikuchipay",
+      "variantes_espanol": [
+        "indiqueme con la mano donde le duele mas",
+        "muestreme donde siente mas dolor"
+      ]
+    },
+    {
+      "id": "examen_fisico_avisar_palpacion_10",
+      "categoria": "examen_fisico",
+      "texto_espanol": "Voy a presionar suavemente el abdomen, avíseme si duele.",
+      "texto_kichwa": "Wiksata allimanta llapisha, nanakpika willapay",
+      "variantes_espanol": [
+        "voy a tocar su barriga digame si le duele",
+        "aviseme si siente dolor cuando presiono aqui"
+      ]
+    },
+    {
+      "id": "indicaciones_reposo_casa_01",
+      "categoria": "indicaciones",
+      "texto_espanol": "Debe guardar reposo en casa y evitar esfuerzos pesados.",
+      "texto_kichwa": "Wasipi samapay, llashak ruraykunata ama rurapaychu",
+      "variantes_espanol": [
+        "descanse en casa y no cargue peso",
+        "guarde reposo y no haga fuerza"
+      ]
+    },
+    {
+      "id": "indicaciones_hidratacion_agua_02",
+      "categoria": "indicaciones",
+      "texto_espanol": "Tome abundante agua hervida o líquidos tibios durante el día.",
+      "texto_kichwa": "Punllantinka timpuchishka yakuta kunuk yakutapash achkata upiyapay",
+      "variantes_espanol": [
+        "beba bastante agua hervida todo el dia",
+        "tome muchos liquidos y agua limpia"
+      ]
+    },
+    {
+      "id": "indicaciones_alimentacion_suave_03",
+      "categoria": "indicaciones",
+      "texto_espanol": "Coma alimentos suaves y evite grasas o picantes.",
+      "texto_kichwa": "Llampulla mikunata mikupay, wirata uchu mikunatapash ama mikupaychu",
+      "variantes_espanol": [
+        "coma liviano sin grasa ni aji",
+        "mantenga dieta blanda sin frituras ni picante"
+      ]
+    },
+    {
+      "id": "indicaciones_panos_fiebre_04",
+      "categoria": "indicaciones",
+      "texto_espanol": "Si sube la fiebre, coloque paños de agua tibia en la frente.",
+      "texto_kichwa": "Rupay mirakpika kunuk yakuwan llachapata urkupi churapay",
+      "variantes_espanol": [
+        "pongase trapos de agua tibia si tiene fiebre",
+        "baje la calentura con panos tibios en la frente"
+      ]
+    },
+    {
+      "id": "indicaciones_higiene_manos_05",
+      "categoria": "indicaciones",
+      "texto_espanol": "Lávese bien las manos antes de comer y preparar alimentos.",
+      "texto_kichwa": "Manarak mikushpa mikunata yanushpapash makita allita mayllapay",
+      "variantes_espanol": [
+        "lavese las manos con agua y jabon antes de comer",
+        "cuide el lavado de manos antes de cada comida"
+      ]
+    },
+    {
+      "id": "indicaciones_no_automedicar_06",
+      "categoria": "indicaciones",
+      "texto_espanol": "No tome otros medicamentos sin consultar primero al médico.",
+      "texto_kichwa": "Mana hanpikta tapushpaka shuk hanpikunata ama upiyapaychu",
+      "variantes_espanol": [
+        "no se automedique con otras pastillas",
+        "no tome remedios que no esten en la indicacion"
+      ]
+    },
+    {
+      "id": "indicaciones_evitar_alcohol_07",
+      "categoria": "indicaciones",
+      "texto_espanol": "No consuma bebidas alcohólicas mientras dure el tratamiento.",
+      "texto_kichwa": "Hanpirikuk punllakunapika machachik yakuta ama upiyapaychu",
+      "variantes_espanol": [
+        "no tome licor ni alcohol con el medicamento",
+        "evite bebidas alcoholicas durante el tratamiento"
+      ]
+    },
+    {
+      "id": "indicaciones_proteger_frio_08",
+      "categoria": "indicaciones",
+      "texto_espanol": "Abríguese bien en la noche y evite el humo o el polvo.",
+      "texto_kichwa": "Tutaka allita katarikupay, kushnitapash allpatapash anchuchipay",
+      "variantes_espanol": [
+        "cuidase del frio en la noche y del humo",
+        "abriguese y evite el humo de lena o polvo"
+      ]
+    },
+    {
+      "id": "indicaciones_signos_alarma_09",
+      "categoria": "indicaciones",
+      "texto_espanol": "Si empeora la fiebre o le falta el aire, regrese de inmediato al centro de salud.",
+      "texto_kichwa": "Rupay ashtawan sinchiyakpi samay illakpipash utka hanpina wasiman tikramupay",
+      "variantes_espanol": [
+        "vuelva enseguida si tiene fiebre muy alta o no puede respirar",
+        "acuda de urgencia si empeora o le falta el aire"
+      ]
+    },
+    {
+      "id": "indicaciones_control_seguimiento_10",
+      "categoria": "indicaciones",
+      "texto_espanol": "Regrese a control médico si las molestias no mejoran.",
+      "texto_kichwa": "Nanay mana anchukpika hanpikpaman kutin tikramupay",
+      "variantes_espanol": [
+        "venga a control si sigue con dolor",
+        "regrese a revision medica si no mejora"
+      ]
+    },
+    {
+      "id": "entrega_hablada_inicio_01",
+      "categoria": "entrega_hablada",
+      "texto_espanol": "Escuche con atención cómo debe tomar sus medicamentos en casa.",
+      "texto_kichwa": "Wasipi imashina hanpikunata upiyanata allita uyapay",
+      "variantes_espanol": [
+        "ahora le explico como tomar su tratamiento en casa",
+        "escuche bien las indicaciones de sus medicamentos"
+      ]
+    },
+    {
+      "id": "entrega_hablada_cada_8h_comida_02",
+      "categoria": "entrega_hablada",
+      "texto_espanol": "Tome este medicamento cada 8 horas después de comer.",
+      "texto_kichwa": "Kay hanpita sapa pusak pachapi mikushkamanta washa upiyay",
+      "variantes_espanol": [
+        "tome esta pastilla cada 8 horas despues de los alimentos",
+        "tomar este medicamento cada ocho horas luego de comer"
+      ]
+    },
+    {
+      "id": "entrega_hablada_cada_12h_03",
+      "categoria": "entrega_hablada",
+      "texto_espanol": "Tome este medicamento cada 12 horas, en la mañana y en la noche.",
+      "texto_kichwa": "Kay hanpita sapa chunka ishkay pachapi, tutamanta tutapipash upiyay",
+      "variantes_espanol": [
+        "tome esta medicina cada 12 horas manana y noche",
+        "tomar cada doce horas por la manana y por la noche"
+      ]
+    },
+    {
+      "id": "entrega_hablada_cada_6h_04",
+      "categoria": "entrega_hablada",
+      "texto_espanol": "Tome este medicamento cada 6 horas con un vaso de agua.",
+      "texto_kichwa": "Kay hanpita sapa sukta pachapi yakuwan upiyay",
+      "variantes_espanol": [
+        "tomar este medicamento cada seis horas con agua",
+        "tome esta medicina cada 6 horas con bastante agua"
+      ]
+    },
+    {
+      "id": "entrega_hablada_una_vez_manana_05",
+      "categoria": "entrega_hablada",
+      "texto_espanol": "Tome este medicamento 1 vez al día por la mañana antes de comer.",
+      "texto_kichwa": "Kay hanpita punllapi shuk kutin tutamanta manarak mikushpa upiyay",
+      "variantes_espanol": [
+        "tome una vez al dia en ayunas por la manana",
+        "tomar 1 vez al dia en la manana antes del desayuno"
+      ]
+    },
+    {
+      "id": "entrega_hablada_una_vez_noche_06",
+      "categoria": "entrega_hablada",
+      "texto_espanol": "Tome este medicamento 1 vez al día por la noche antes de dormir.",
+      "texto_kichwa": "Kay hanpita punllapi shuk kutin tutapi manarak puñushpa upiyay",
+      "variantes_espanol": [
+        "tome una pastilla cada noche antes de acostarse",
+        "tomar 1 vez al dia en la noche antes de dormir"
+      ]
+    },
+    {
+      "id": "entrega_hablada_duracion_3_dias_07",
+      "categoria": "entrega_hablada",
+      "texto_espanol": "Cumpla este tratamiento completo durante 3 días seguidos.",
+      "texto_kichwa": "Kay hanpitaka kimsa punllakama katishpa tukuchipay",
+      "variantes_espanol": [
+        "tome el tratamiento completo por 3 dias",
+        "continue el medicamento durante tres dias seguidos"
+      ]
+    },
+    {
+      "id": "entrega_hablada_duracion_5_dias_08",
+      "categoria": "entrega_hablada",
+      "texto_espanol": "Cumpla este tratamiento completo durante 5 días aunque ya se sienta mejor.",
+      "texto_kichwa": "Alliyashpapash kay hanpitaka pichka punllakama tukuchipay",
+      "variantes_espanol": [
+        "complete el tratamiento por 5 dias sin suspenderlo",
+        "tome la medicina durante cinco dias completos"
+      ]
+    },
+    {
+      "id": "entrega_hablada_duracion_7_dias_09",
+      "categoria": "entrega_hablada",
+      "texto_espanol": "Cumpla este tratamiento completo durante 7 días sin olvidar ninguna toma.",
+      "texto_kichwa": "Kay hanpitaka kanchis punllakama mana kunkashpa tukuchipay",
+      "variantes_espanol": [
+        "complete los 7 dias de tratamiento sin olvidar ninguna dosis",
+        "tome el medicamento por siete dias seguidos"
+      ]
+    },
+    {
+      "id": "entrega_hablada_confirmar_comprension_10",
+      "categoria": "entrega_hablada",
+      "texto_espanol": "¿Quedó clara la indicación de sus medicamentos o desea que la repita?",
+      "texto_kichwa": "Hanpi upiyana yuyayka achikllachu karka, kutinchu rimasha",
+      "variantes_espanol": [
+        "entendio como tomar sus medicamentos o le repito",
+        "tiene alguna duda sobre como tomar su tratamiento"
+      ]
+    }
+  ]
+}

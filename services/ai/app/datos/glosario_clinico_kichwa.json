@@ -1,0 +1,234 @@
+{
+  "version": "1.0.0",
+  "variante_kichwa": "Kichwa ecuatoriano unificado (ALKI/DINEIB)",
+  "reglas_ortograficas": [
+    "Usar Kichwa ecuatoriano unificado trivocálico (a, i, u) con grafías k, w, sh, ll, ts, ñ.",
+    "No usar grafías ni sufijos del Quechua sureño peruano (quy_Latn) como q, e, o, -qa o apóstrofos glotales.",
+    "Conservar intactos los nombres de medicamentos, cifras numéricas y unidades de dosis (por ejemplo: Paracetamol 500 mg, Amoxicilina 500 mg).",
+    "Traducir con exactitud las frecuencias horarias y los días de duración sin omitir posologías."
+  ],
+  "terminos": [
+    {
+      "categoria": "personas_atencion",
+      "espanol": "médico",
+      "kichwa": "hanpik"
+    },
+    {
+      "categoria": "personas_atencion",
+      "espanol": "paciente",
+      "kichwa": "unkushka"
+    },
+    {
+      "categoria": "personas_atencion",
+      "espanol": "centro de salud",
+      "kichwa": "hanpina wasi"
+    },
+    {
+      "categoria": "personas_atencion",
+      "espanol": "medicamento",
+      "kichwa": "hanpi"
+    },
+    {
+      "categoria": "sintomas",
+      "espanol": "dolor",
+      "kichwa": "nanay"
+    },
+    {
+      "categoria": "sintomas",
+      "espanol": "fiebre",
+      "kichwa": "rupay"
+    },
+    {
+      "categoria": "sintomas",
+      "espanol": "tos",
+      "kichwa": "uhu"
+    },
+    {
+      "categoria": "sintomas",
+      "espanol": "mareo",
+      "kichwa": "uma muyuy"
+    },
+    {
+      "categoria": "sintomas",
+      "espanol": "diarrea",
+      "kichwa": "kicha"
+    },
+    {
+      "categoria": "sintomas",
+      "espanol": "náusea o vómito",
+      "kichwa": "wiksa tikray"
+    },
+    {
+      "categoria": "sintomas",
+      "espanol": "cansancio",
+      "kichwa": "shaykuy"
+    },
+    {
+      "categoria": "sintomas",
+      "espanol": "picazón o alergia",
+      "kichwa": "shikshiy"
+    },
+    {
+      "categoria": "sintomas",
+      "espanol": "falta de aire",
+      "kichwa": "samay harkay"
+    },
+    {
+      "categoria": "anatomia",
+      "espanol": "cabeza",
+      "kichwa": "uma"
+    },
+    {
+      "categoria": "anatomia",
+      "espanol": "garganta",
+      "kichwa": "kunka"
+    },
+    {
+      "categoria": "anatomia",
+      "espanol": "pecho",
+      "kichwa": "kasku"
+    },
+    {
+      "categoria": "anatomia",
+      "espanol": "corazón",
+      "kichwa": "shunku"
+    },
+    {
+      "categoria": "anatomia",
+      "espanol": "estómago o abdomen",
+      "kichwa": "wiksa"
+    },
+    {
+      "categoria": "anatomia",
+      "espanol": "espalda",
+      "kichwa": "washa"
+    },
+    {
+      "categoria": "anatomia",
+      "espanol": "brazo",
+      "kichwa": "rikra"
+    },
+    {
+      "categoria": "anatomia",
+      "espanol": "mano",
+      "kichwa": "maki"
+    },
+    {
+      "categoria": "anatomia",
+      "espanol": "dedo",
+      "kichwa": "ruka"
+    },
+    {
+      "categoria": "anatomia",
+      "espanol": "sangre",
+      "kichwa": "yawar"
+    },
+    {
+      "categoria": "posologia_tiempo",
+      "espanol": "cada 6 horas",
+      "kichwa": "sapa sukta pachapi"
+    },
+    {
+      "categoria": "posologia_tiempo",
+      "espanol": "cada 8 horas",
+      "kichwa": "sapa pusak pachapi"
+    },
+    {
+      "categoria": "posologia_tiempo",
+      "espanol": "cada 12 horas",
+      "kichwa": "sapa chunka ishkay pachapi"
+    },
+    {
+      "categoria": "posologia_tiempo",
+      "espanol": "1 vez al día",
+      "kichwa": "punllapi shuk kutin"
+    },
+    {
+      "categoria": "posologia_tiempo",
+      "espanol": "por 3 días",
+      "kichwa": "kimsa punllakama"
+    },
+    {
+      "categoria": "posologia_tiempo",
+      "espanol": "por 5 días",
+      "kichwa": "pichka punllakama"
+    },
+    {
+      "categoria": "posologia_tiempo",
+      "espanol": "por 7 días",
+      "kichwa": "kanchis punllakama"
+    },
+    {
+      "categoria": "posologia_tiempo",
+      "espanol": "después de comer",
+      "kichwa": "mikushkamanta washa"
+    },
+    {
+      "categoria": "posologia_tiempo",
+      "espanol": "antes de comer",
+      "kichwa": "manarak mikushpa"
+    },
+    {
+      "categoria": "posologia_tiempo",
+      "espanol": "antes de dormir",
+      "kichwa": "manarak puñushpa"
+    },
+    {
+      "categoria": "posologia_tiempo",
+      "espanol": "en la mañana",
+      "kichwa": "tutamanta"
+    },
+    {
+      "categoria": "posologia_tiempo",
+      "espanol": "en la noche",
+      "kichwa": "tutapi"
+    },
+    {
+      "categoria": "acciones_cuidado",
+      "espanol": "tomar o beber",
+      "kichwa": "upiyay"
+    },
+    {
+      "categoria": "acciones_cuidado",
+      "espanol": "descansar o reposar",
+      "kichwa": "samay"
+    },
+    {
+      "categoria": "acciones_cuidado",
+      "espanol": "agua hervida",
+      "kichwa": "timpuchishka yaku"
+    },
+    {
+      "categoria": "acciones_cuidado",
+      "espanol": "comida o alimento",
+      "kichwa": "mikuna"
+    },
+    {
+      "categoria": "acciones_cuidado",
+      "espanol": "regresar",
+      "kichwa": "tikramuy"
+    }
+  ],
+  "ejemplos_few_shot": [
+    {
+      "espanol": "Tome paracetamol de 500 mg cada 8 horas por 3 días.",
+      "kichwa": "Paracetamol 500 mg hanpita sapa pusak pachapi kimsa punllakama upiyay"
+    },
+    {
+      "espanol": "Tome amoxicilina de 500 mg cada 8 horas por 7 días después de comer.",
+      "kichwa": "Amoxicilina 500 mg hanpita sapa pusak pachapi kanchis punllakama mikushkamanta washa upiyay"
+    },
+    {
+      "espanol": "Tome ibuprofeno de 400 mg cada 12 horas por 5 días si persiste el dolor.",
+      "kichwa": "Nanay katikpika Ibuprofeno 400 mg hanpita sapa chunka ishkay pachapi pichka punllakama upiyay"
+    },
+    {
+      "espanol": "Tome loratadina de 10 mg 1 vez al día en la noche antes de dormir.",
+      "kichwa": "Loratadina 10 mg hanpita punllapi shuk kutin tutapi manarak puñushpa upiyay"
+    },
+    {
+      "espanol": "Tome suero oral a sorbos durante el día y guarde reposo en casa.",
+      "kichwa": "Punllantinka kachi miski yakuta ashalla ashalla upiyapay, wasipipash samapay"
+    }
+  ]
+}
