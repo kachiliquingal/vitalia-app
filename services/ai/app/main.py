@@ -4,10 +4,21 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, Request
+from fastapi import Depends, FastAPI, Query, Request
 
 from app.audio_temporal import LectorAudioTemporal, crear_lector_audio_temporal
-from app.contratos import PeticionTranscribir, RespuestaSalud, RespuestaTranscribir
+from app.catalogo_frases import (
+    cargar_archivo_catalogo,
+    listar_frases_plan_b,
+    obtener_glosario_clinico,
+)
+from app.contratos import (
+    CategoriaFrasePlanB,
+    PeticionTranscribir,
+    RespuestaCatalogoFrases,
+    RespuestaSalud,
+    RespuestaTranscribir,
+)
 from app.errores import registrar_manejadores_errores
 from app.transcripcion import (
     TranscriptorAudio,
@@ -18,6 +29,8 @@ from app.transcripcion import (
 
 @asynccontextmanager
 async def ciclo_vida_servicio(aplicacion: FastAPI) -> AsyncIterator[None]:
+    cargar_archivo_catalogo()
+    obtener_glosario_clinico()
     lector = crear_lector_audio_temporal()
     aplicacion.state.lector_audio = lector
     aplicacion.state.transcriptor = crear_transcriptor_whisper()
@@ -70,3 +83,14 @@ def transcribir(
     validar_idioma_transcripcion(peticion.idioma)
     audio_bytes = lector.leer(peticion.audio_ref)
     return transcriptor.transcribir(audio_bytes, idioma=peticion.idioma)
+
+
+@app.get("/frases", response_model=RespuestaCatalogoFrases, tags=["asistencia-kinti"])
+def listar_frases(
+    categoria: Annotated[
+        CategoriaFrasePlanB | None,
+        Query(description="Filtra las frases por etapa clínica de la Consulta."),
+    ] = None,
+) -> RespuestaCatalogoFrases:
+    """Devuelve el catálogo validado Plan B ES-Kichwa desde memoria sin modelos cargados."""
+    return listar_frases_plan_b(categoria)

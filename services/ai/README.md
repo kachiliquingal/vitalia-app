@@ -2,7 +2,7 @@
 
 Voz a texto, traducción Kichwa ↔ Español, resumen clínico y voz al paciente, en **Python 3.12 + FastAPI**. Dueño: Alex.
 
-Por ahora solo expone `/health`. Los puertos y endpoints (`/transcribir`, `/traducir`, `/resumir`, `/sintetizar`) se agregan en las tareas IA-01 y siguientes.
+Expone `/health`, `POST /transcribir` y `GET /frases`. Los siguientes puertos (`POST /traducir`, `POST /voz`, `POST /resumen`) se completan en `PF-60`, `PF-57`, `PF-59` y `PF-61`.
 
 ## Comandos
 
@@ -25,6 +25,12 @@ docker compose run --rm ai uv run --no-dev python scripts/descargar_modelos.py
 ```
 
 Si los modelos ya existen en `/models`, el script no vuelve a descargar nada.
+
+## Banco Plan B ES–Kichwa y limitaciones dialectales (PF-58, ADR-0003)
+
+- `app/datos/frases_plan_b.json` contiene 50 frases clínicas validadas en las 5 categorías del contrato (`saludo`, `anamnesis`, `examen_fisico`, `indicaciones`, `entrega_hablada`) servidas en memoria RAM por `GET /frases?categoria=...` sin requerir modelos cargados.
+- `app/datos/glosario_clinico_kichwa.json` reúne términos clínicos, posologías y ejemplos Few-Shot reutilizados por `POST /traducir` (`PF-57`).
+- Se emplea **Kichwa ecuatoriano unificado** (sistema trivocálico `a/i/u` y grafías `k`, `w`, `sh`, `ll`, `ts`); pueden presentarse variaciones léxicas y fonéticas regionales entre Sierra Norte, Sierra Centro y Amazonía. Para la síntesis local con Meta MMS-TTS (`PF-59`), se aplica la normalización `w -> hu` en tiempo de ejecución.
 
 ## Reglas que no se negocian
 
